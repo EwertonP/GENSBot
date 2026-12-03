@@ -44,32 +44,57 @@ interface InstagramCarrosselPreviewProps {
 }
 
 /**
- * Vídeo de uma lâmina do carrossel. `autoPlay` só vale na montagem, então os
- * vídeos que nasciam fora da tela nunca tocavam: aqui o play/pause segue o slide ativo.
+ * Vídeo de uma lâmina do carrossel. `autoPlay` só vale na montagem, então o
+ * play/pause segue o slide ativo. Só o slide ativo e os vizinhos montam o
+ * <video>: com vários vídeos montados ao mesmo tempo (a tela monta a versão
+ * celular e a desktop), navegadores móveis travam o decoder e deixam alguns
+ * slides congelados como se fossem imagem.
  */
-function SlideVideo({ src, ativo, mutado }: { src: string; ativo: boolean; mutado: boolean }) {
+function SlideVideo({
+  src,
+  ativo,
+  proximo,
+  mutado,
+}: {
+  src: string;
+  ativo: boolean;
+  proximo: boolean;
+  mutado: boolean;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
+  const montado = ativo || proximo;
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    if (!ativo) {
+      v.pause();
+      return;
+    }
+    // A versão celular e a desktop ficam montadas juntas: só a visível toca.
+    if (v.offsetParent === null && v.getClientRects().length === 0) {
+      v.pause();
+      return;
+    }
     v.muted = mutado;
-    if (ativo) {
+    const tocar = () => {
       v.currentTime = 0;
       void v.play().catch(() => {
-        // Autoplay bloqueado pelo navegador: tenta de novo mudo.
         v.muted = true;
         void v.play().catch(() => {});
       });
-    } else {
-      v.pause();
-    }
+    };
+    if (v.readyState >= 2) tocar();
+    else v.addEventListener('loadeddata', tocar, { once: true });
+    return () => v.removeEventListener('loadeddata', tocar);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ativo, src]);
+  }, [ativo, src, montado]);
 
   useEffect(() => {
     if (ref.current) ref.current.muted = mutado;
   }, [mutado]);
+
+  if (!montado) return <div className="w-full h-full bg-neutral-100 dark:bg-neutral-950" />;
 
   return (
     <video
@@ -79,7 +104,7 @@ function SlideVideo({ src, ativo, mutado }: { src: string; ativo: boolean; mutad
       loop
       muted
       playsInline
-      preload="auto"
+      preload={ativo ? 'auto' : 'metadata'}
       className="w-full h-full object-cover pointer-events-none"
     />
   );
@@ -284,7 +309,12 @@ export function InstagramCarrosselPreview({
                   className="w-full h-full shrink-0 relative overflow-hidden bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center select-none"
                 >
                   {arquivo.tipo === 'video' ? (
-                    <SlideVideo src={arquivo.url} ativo={idx === slideValido} mutado={mutado} />
+                    <SlideVideo
+                      src={arquivo.url}
+                      ativo={idx === slideValido}
+                      proximo={Math.abs(idx - slideValido) === 1}
+                      mutado={mutado}
+                    />
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
