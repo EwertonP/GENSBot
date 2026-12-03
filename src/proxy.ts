@@ -21,6 +21,7 @@ export async function proxy(request: NextRequest) {
     '/contrato',
     '/estrategia',
     '/portal',
+    '/painel-site',
     '/conectar',
     '/r',
     '/f',

@@ -26,6 +26,7 @@ import FormsTab from '@/components/forms-tab';
 import CrmTab from '@/components/crm/crm-tab';
 import { DocumentosTab } from '@/components/documentos-tab';
 import { MeuDiaTab } from '@/components/meu-dia-tab';
+import { SitesTab } from '@/components/sites-tab';
 import WorkspaceSwitcher from '@/components/workspace-switcher';
 import WorkspaceContextBar from '@/components/workspace-context-bar';
 import type { WorkspaceContexto } from '@/types/workspace';
@@ -1512,6 +1513,15 @@ export default function Dashboard() {
           {/* TAB: ROTINA & AFAZERES DA AGÊNCIA */}
           {activeTab === 'rotina' && (
             <RotinaTab showToast={showToast} onAbrirDemanda={(itemId) => navegarPara('esteira', { item: itemId })} />
+          )}
+
+          {/* TAB: SITES & PAINÉIS PERSONALIZADOS DOS CLIENTES */}
+          {activeTab === 'sites' && (
+            <SitesTab
+              clientes={clientes}
+              clienteFiltroId={workspaceAtivo.tipo === 'cliente' ? workspaceAtivo.clienteId : null}
+              showToast={showToast}
+            />
           )}
 
           {activeTab === 'financeiro' && <FinanceiroTab showToast={showToast} />}

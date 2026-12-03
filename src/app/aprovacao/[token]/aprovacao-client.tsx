@@ -1395,7 +1395,7 @@ export default function PaginaAprovacaoClient({ itemInicial, token }: PaginaApro
                       }`}
                     >
                       {arq.tipo === 'video' ? (
-                        <video src={arq.url} className="w-full h-full object-cover" muted />
+                        <video src={arq.url} className="w-full h-full object-cover" muted playsInline preload="metadata" />
                       ) : (
                         <img src={arq.url} alt={`Slide ${slideNum}`} className="w-full h-full object-cover" />
                       )}

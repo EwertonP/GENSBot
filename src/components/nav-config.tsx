@@ -16,6 +16,7 @@ import {
   Target,
   Wallet,
   FileSignature,
+  Globe,
 } from 'lucide-react';
 
 /**
@@ -59,6 +60,13 @@ export const TELAS = {
     titulo: 'Rotina da agência',
     subtitulo: 'Tarefas internas e pendências do dia a dia.',
     icon: CheckSquare,
+    grupo: 'operacao',
+  },
+  sites: {
+    label: 'Sites & Painéis',
+    titulo: 'Sites & Painéis dos Clientes',
+    subtitulo: 'Analytics sem cookies, mapa de calor, editor ao vivo e blog com SEO para cada site entregue.',
+    icon: Globe,
     grupo: 'operacao',
   },
   crm: {
@@ -176,6 +184,7 @@ export const GRUPOS_MENU: { id: GrupoMenuId; label: string }[] = [
 export const ABAS_MEMBRO_ESCOPADO: AbaId[] = [
   'meu_dia',
   'esteira',
+  'sites',
   'clientes',
   'publish',
   'automations',

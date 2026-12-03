@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -41,6 +41,48 @@ interface InstagramCarrosselPreviewProps {
   onMudarSlide: (novoSlide: number) => void;
   onPedirAjuste?: (slideIndex?: number) => void;
   className?: string;
+}
+
+/**
+ * Vídeo de uma lâmina do carrossel. `autoPlay` só vale na montagem, então os
+ * vídeos que nasciam fora da tela nunca tocavam: aqui o play/pause segue o slide ativo.
+ */
+function SlideVideo({ src, ativo, mutado }: { src: string; ativo: boolean; mutado: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = mutado;
+    if (ativo) {
+      v.currentTime = 0;
+      void v.play().catch(() => {
+        // Autoplay bloqueado pelo navegador: tenta de novo mudo.
+        v.muted = true;
+        void v.play().catch(() => {});
+      });
+    } else {
+      v.pause();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ativo, src]);
+
+  useEffect(() => {
+    if (ref.current) ref.current.muted = mutado;
+  }, [mutado]);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      controls={false}
+      loop
+      muted
+      playsInline
+      preload="auto"
+      className="w-full h-full object-cover pointer-events-none"
+    />
+  );
 }
 
 export function InstagramCarrosselPreview({
@@ -242,15 +284,7 @@ export function InstagramCarrosselPreview({
                   className="w-full h-full shrink-0 relative overflow-hidden bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center select-none"
                 >
                   {arquivo.tipo === 'video' ? (
-                    <video
-                      src={arquivo.url}
-                      controls={false}
-                      autoPlay={idx === slideValido}
-                      loop
-                      muted={mutado}
-                      playsInline
-                      className="w-full h-full object-cover pointer-events-none"
-                    />
+                    <SlideVideo src={arquivo.url} ativo={idx === slideValido} mutado={mutado} />
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
