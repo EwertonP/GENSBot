@@ -417,7 +417,7 @@ function PreviaInstagram({ item, cliente }: { item: ItemDoMes; cliente: Dados['c
   };
   if (item.formato === 'reels') {
     const video = item.arquivos.find((a) => a.tipo === 'video') || item.arquivos[0] || null;
-    return <InstagramReelsPreview {...comum} arquivoVideo={video} titulo={item.titulo} legenda={item.legenda} tempoAtual={tempo} onAtualizarTempo={setTempo} />;
+    return <InstagramReelsPreview {...comum} arquivoVideo={video} titulo={item.titulo} legenda={item.legenda} ocultarLegenda tempoAtual={tempo} onAtualizarTempo={setTempo} />;
   }
   if (item.formato === 'story') {
     return <InstagramStoryPreview {...comum} arquivos={item.arquivos} slideAtual={slide} onMudarSlide={setSlide} />;

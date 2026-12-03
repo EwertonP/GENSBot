@@ -366,7 +366,7 @@ export default function EquipeTab({ showToast }: EquipeTabProps) {
           ) : undefined
         }
       >
-        <div className="inline-flex rounded-xl bg-card/80 backdrop-blur-xs p-1 border border-border/60 self-start">
+        <div className="inline-flex rounded-xl bg-card/80 backdrop-blur-xs p-1 border border-border/60 self-start max-w-full overflow-x-auto scrollbar-none">
           <SegmentedItem
             active={subAba === 'membros'}
             group="equipe-sub-aba"

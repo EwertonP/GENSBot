@@ -1048,8 +1048,8 @@ export default function EsteiraTab({
       </HeroGradientPanel>
 
       {/* 1. Header de Ações & Filtros em Linha Única */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-card p-3 rounded-2xl border border-border shadow-2xs">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-card p-3 rounded-2xl border border-border shadow-2xs min-w-0 max-w-full">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto min-w-0">
           {/* Busca em pílula Orkestrya */}
           <div className="relative w-48 sm:w-60 max-md:min-w-0 max-md:flex-1 max-md:w-auto">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
@@ -1134,7 +1134,7 @@ export default function EsteiraTab({
         </div>
 
         {/* Linha Única de Botões de Ação */}
-        <div className="max-md:hidden flex items-center gap-2 flex-wrap shrink-0">
+        <div className="max-md:hidden flex items-center gap-2 flex-wrap min-w-0 max-w-full">
           {/* Seletor e Navegador de Mês Ativo */}
           <div className="flex items-center gap-1 bg-accent/60 p-1 rounded-xl border border-border shadow-2xs">
             <Tip label="Mês anterior">
@@ -1340,10 +1340,10 @@ export default function EsteiraTab({
 
           <div className="flex flex-col gap-4 p-4 rounded-2xl bg-card border border-border shadow-2xs">
             {/* Linha Principal: Identificação do Cliente & Ações */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
                 <ClienteAvatar nome={clienteAtivo.nome} cor={clienteAtivo.cor} fotoUrl={clienteAtivo.foto_url} tamanho="md" />
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-bold text-foreground">{clienteAtivo.nome}</span>
                     <span className="text-xs font-mono text-muted-foreground bg-accent px-2 py-0.5 rounded-md border border-border">
@@ -1382,6 +1382,7 @@ export default function EsteiraTab({
                                   })
                                 }
                                 className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
+                                data-compact="true"
                                 aria-label="Editar meta contratual"
                               >
                                 <Pencil className="size-3" />
@@ -1510,10 +1511,10 @@ export default function EsteiraTab({
 
       {/* Visão Consolidada de Entregas da Agência no Mês (quando nenhum cliente específico está filtrado) */}
       {!clienteAtivo && statsAgenciaMes && (
-        <div className="flex flex-col gap-3.5 p-4 rounded-2xl bg-card border border-border shadow-2xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-3.5 p-4 rounded-2xl bg-card border border-border shadow-2xs min-w-0 max-w-full">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-semibold text-primary uppercase tracking-wider">Acompanhamento da Agência</span>
                 <span className="text-xs text-muted-foreground">· {formatarRotuloMes(mesSelecionado)}</span>
               </div>
@@ -1522,8 +1523,8 @@ export default function EsteiraTab({
               </h3>
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold text-foreground bg-accent px-3 py-1 rounded-xl border border-border">
+            <div className="flex items-center gap-2 min-w-0 max-w-full">
+              <span className="text-xs font-mono font-bold text-foreground bg-accent px-3 py-1 rounded-xl border border-border break-words">
                 Total Agência: {statsAgenciaMes.entreguesAgencia} de {statsAgenciaMes.metaTotalAgencia} entregas ({statsAgenciaMes.pctGeral}%)
               </span>
             </div>
@@ -1546,7 +1547,7 @@ export default function EsteiraTab({
                 key={item.cliente.id}
                 type="button"
                 onClick={() => setClienteSelecionado(item.cliente.id)}
-                className="flex flex-col gap-2 p-3 rounded-xl bg-accent/40 hover:bg-accent/80 border border-border/80 transition-all text-left cursor-pointer group hover:border-primary/40 hover:shadow-2xs"
+                className="w-full min-w-0 flex flex-col gap-2 p-3 rounded-xl bg-accent/40 hover:bg-accent/80 border border-border/80 transition-all text-left cursor-pointer group hover:border-primary/40 hover:shadow-2xs"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">

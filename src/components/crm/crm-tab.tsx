@@ -601,14 +601,14 @@ export default function CrmTab({
           </div>
 
           {/* Pipeline Selector & Ações de Funil */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:pl-2 sm:border-l border-border/70">
+          <div className="flex flex-wrap items-center gap-1.5 sm:pl-2 sm:border-l border-border/70 w-full sm:w-auto min-w-0">
             {pipelines.length > 0 && (
               <>
                 <Layers className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                 <Select
                   value={pipelineAtivoId || ''}
                   onChange={(e) => setPipelineAtivoId(e.target.value)}
-                  className="text-xs h-10 md:h-9 font-semibold min-w-[160px]"
+                  className="text-xs h-10 md:h-9 font-semibold min-w-0 flex-1 sm:flex-none sm:min-w-[160px]"
                 >
                   {pipelines.map((p) => (
                     <option key={p.id} value={p.id}>

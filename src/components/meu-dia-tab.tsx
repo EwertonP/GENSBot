@@ -275,9 +275,9 @@ export function MeuDiaTab({
   }
 
   return (
-    <div className="flex flex-col gap-6 animate-fade-in pb-12">
+    <div className="flex flex-col gap-6 animate-fade-in pb-12 min-w-0 max-w-full overflow-x-clip">
       {/* 1. Header do Colaborador: Boas-vindas e Data */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card p-6 sm:p-8 rounded-3xl border border-border shadow-2xs relative overflow-hidden">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card p-5 sm:p-8 rounded-3xl border border-border shadow-2xs relative overflow-hidden min-w-0">
         <div className="space-y-2 z-10">
           <div className="flex items-center gap-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold text-foreground">
@@ -340,17 +340,17 @@ export function MeuDiaTab({
           <p className="text-xs">Organizando suas prioridades do dia...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-w-0">
           {/* Coluna Esquerda (7 cols): Checklist de Tarefas de Hoje */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
-            <Card className="p-5 sm:p-6 rounded-3xl border border-border flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+          <div className="lg:col-span-7 flex flex-col gap-6 min-w-0">
+            <Card className="p-4 sm:p-6 rounded-3xl border border-border flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
                     <CheckSquare className="size-4" />
                   </div>
-                  <div>
-                    <h2 className="text-base font-bold text-foreground">Tarefas para Hoje</h2>
+                  <div className="min-w-0">
+                    <h2 className="text-base font-bold text-foreground truncate">Tarefas para Hoje</h2>
                     <p className="text-xs text-muted-foreground">
                       Conclua suas pendências com 1 clique
                     </p>
@@ -362,7 +362,7 @@ export function MeuDiaTab({
                   variant="outline"
                   size="sm"
                   onClick={() => onNavegarTab('rotina')}
-                  className="h-8 text-xs gap-1"
+                  className="h-8 text-xs gap-1 shrink-0 whitespace-nowrap"
                 >
                   Abrir Rotina <ArrowRight className="size-3" />
                 </Button>
@@ -498,14 +498,14 @@ export function MeuDiaTab({
             </Card>
 
             {/* Minhas Demandas em Andamento */}
-            <Card className="p-5 sm:p-6 rounded-3xl border border-border flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+            <Card className="p-4 sm:p-6 rounded-3xl border border-border flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
                     <Layers className="size-4" />
                   </div>
-                  <div>
-                    <h2 className="text-base font-bold text-foreground">
+                  <div className="min-w-0">
+                    <h2 className="text-base font-bold text-foreground truncate">
                       Minhas Demandas em Produção
                     </h2>
                     <p className="text-xs text-muted-foreground">
@@ -519,7 +519,7 @@ export function MeuDiaTab({
                   variant="outline"
                   size="sm"
                   onClick={() => onNavegarTab('esteira')}
-                  className="h-8 text-xs gap-1"
+                  className="h-8 text-xs gap-1 shrink-0 whitespace-nowrap"
                 >
                   Ver Esteira <ArrowRight className="size-3" />
                 </Button>
@@ -579,16 +579,16 @@ export function MeuDiaTab({
           </div>
 
           {/* Coluna Direita (5 cols): Próximos 7 Dias & Aguardando Aprovação */}
-          <div className="lg:col-span-5 flex flex-col gap-6">
+          <div className="lg:col-span-5 flex flex-col gap-6 min-w-0">
             {/* Linha do Tempo dos Próximos 7 Dias */}
-            <Card className="p-5 sm:p-6 rounded-3xl border border-border flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+            <Card className="p-4 sm:p-6 rounded-3xl border border-border flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
                     <CalendarDays className="size-4" />
                   </div>
-                  <div>
-                    <h2 className="text-base font-bold text-foreground">Próximos 7 Dias</h2>
+                  <div className="min-w-0">
+                    <h2 className="text-base font-bold text-foreground truncate">Próximos 7 Dias</h2>
                     <p className="text-xs text-muted-foreground">Agenda de publicações e entregas</p>
                   </div>
                 </div>
@@ -598,7 +598,7 @@ export function MeuDiaTab({
                   variant="outline"
                   size="sm"
                   onClick={() => onNavegarTab('calendario_geral')}
-                  className="h-8 text-xs gap-1"
+                  className="h-8 text-xs gap-1 shrink-0 whitespace-nowrap"
                 >
                   Calendário <ArrowRight className="size-3" />
                 </Button>

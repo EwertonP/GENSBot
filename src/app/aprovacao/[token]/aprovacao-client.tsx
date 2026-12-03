@@ -13,6 +13,8 @@ import {
   Smartphone,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Sun,
   Moon,
   Undo2,
@@ -22,12 +24,16 @@ import {
   Check,
   FileText,
   FolderDown,
+  Pencil,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Sheet } from '@/components/ui/sheet';
-import { formatarTimecode, type ConteudoItem, type ComentarioRevisao } from '@/lib/conteudo';
+import { clientePodeAgir, formatarTimecode, type ConteudoItem, type ComentarioRevisao } from '@/lib/conteudo';
+import { LIMITE_CAMPO } from '@/lib/sugestoes-texto';
+import { formatarUsernameInstagram } from '@/components/aprovacao/instagram-format';
 import { InstagramCarrosselPreview } from '@/components/aprovacao/instagram-carrossel-preview';
 import { InstagramStoryPreview } from '@/components/aprovacao/instagram-story-preview';
 import { InstagramReelsPreview } from '@/components/aprovacao/instagram-reels-preview';
@@ -93,6 +99,12 @@ export default function PaginaAprovacaoClient({ itemInicial, token }: PaginaApro
   const [baixando, setBaixando] = useState(false);
   const [statusDownload, setStatusDownload] = useState<string | null>(null);
   const [copiouLegenda, setCopiouLegenda] = useState(false);
+
+  // Estados do Card de Legenda (expansão e edição inline)
+  const [legendaExpandida, setLegendaExpandida] = useState(false);
+  const [editandoLegenda, setEditandoLegenda] = useState(false);
+  const [rascunhoLegenda, setRascunhoLegenda] = useState('');
+  const [salvandoLegenda, setSalvandoLegenda] = useState(false);
 
   useEffect(() => {
     // O script inline do layout já aplicou o tema (preferência salva ou do SO);
@@ -515,13 +527,83 @@ export default function PaginaAprovacaoClient({ itemInicial, token }: PaginaApro
     setTimeout(() => setCopiouLegenda(false), 3000);
   }
 
+  function handleIniciarEdicaoLegenda() {
+    setRascunhoLegenda(item?.legenda || '');
+    setEditandoLegenda(true);
+    setLegendaExpandida(true);
+  }
+
+  function handleCancelarEdicaoLegenda() {
+    setEditandoLegenda(false);
+    setRascunhoLegenda('');
+  }
+
+  async function enviarEdicaoLegenda() {
+    if (!token) return;
+    const novaLegenda = rascunhoLegenda.replace(/\r\n/g, '\n').trim();
+    if (novaLegenda.length > LIMITE_CAMPO.legenda) {
+      toast.error(`A legenda aceita no máximo ${LIMITE_CAMPO.legenda} caracteres.`);
+      return;
+    }
+
+    const nomeFinal =
+      autorNome.trim() ||
+      (typeof window !== 'undefined' ? localStorage.getItem(NOME_STORAGE_KEY)?.trim() : '') ||
+      'Cliente';
+
+    setSalvandoLegenda(true);
+    try {
+      const res = await fetch(`/api/aprovacao/${token}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          acao: 'editar_legenda',
+          legenda: novaLegenda,
+          autor: nomeFinal,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Não foi possível salvar a legenda.');
+
+      setItem((prev) =>
+        prev
+          ? {
+              ...prev,
+              legenda: data.item?.legenda ?? novaLegenda,
+              historico_atividades: data.item?.historico_atividades ?? prev.historico_atividades,
+            }
+          : data.item
+      );
+      setEditandoLegenda(false);
+      toast.success('Legenda atualizada!', {
+        description: 'A equipe já recebeu a nova versão da legenda.',
+      });
+    } catch (err: any) {
+      toast.error('Não foi possível salvar a legenda', {
+        description: err.message || 'Tente novamente em instantes.',
+      });
+    } finally {
+      setSalvandoLegenda(false);
+    }
+  }
+
+  function handleSalvarLegenda() {
+    comNome(() => {
+      void enviarEdicaoLegenda();
+    });
+  }
+
   const arquivos = item.arquivos || [];
   const comentarios = (item.comentarios_revisao || []) as ComentarioRevisao[];
   const clienteNome = item.cliente?.nome || 'Minha Empresa';
   const clienteCor = item.cliente?.cor;
   const clienteFotoUrl = item.cliente?.foto_url;
   const clienteInstagramUsername = (item.cliente as any)?.instagram_username || null;
+  const usernameLimpo = formatarUsernameInstagram(clienteNome, clienteInstagramUsername);
   const dataCriacao = item.data_programada || null;
+  const podeEditarLegenda = !sucessoAprovado && clientePodeAgir(item.status);
+  const textoLegenda = item.legenda?.trim() || '';
+  const legendaLonga = textoLegenda.length > 160 || textoLegenda.split('\n').length > 4;
 
   // Detecção Inteligente do Formato do Instagram
   const isStory = item.tipo === 'story';
@@ -598,6 +680,7 @@ export default function PaginaAprovacaoClient({ itemInicial, token }: PaginaApro
             arquivoVideo={arquivos[0] || null}
             titulo={item.titulo}
             legenda={item.legenda}
+            ocultarLegenda
             tempoAtual={videoTempo}
             onAtualizarTempo={setVideoTempo}
             onPedirAjuste={handleAbrirAjusteVideo}
@@ -617,6 +700,125 @@ export default function PaginaAprovacaoClient({ itemInicial, token }: PaginaApro
             onMudarSlide={setSlideAtual}
             onPedirAjuste={handleAbrirAjusteSlide}
           />
+        )}
+
+        {/* Card de Legenda do Reels abaixo do celular (expansível, recolhível e editável) */}
+        {isReel && (
+          <section
+            aria-label="Legenda do Reels"
+            className="w-full max-w-[420px] max-w-full bg-card rounded-2xl border border-border p-3.5 shadow-sm flex flex-col gap-2.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                  <FileText className="w-3.5 h-3.5" />
+                </div>
+                <span className="text-xs font-bold text-foreground truncate">Legenda do Reels</span>
+              </div>
+              {!editandoLegenda && (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {textoLegenda && (
+                    <button
+                      type="button"
+                      onClick={handleCopiarLegenda}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
+                      aria-label="Copiar legenda"
+                    >
+                      {copiouLegenda ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiouLegenda ? 'Copiada' : 'Copiar'}</span>
+                    </button>
+                  )}
+                  {podeEditarLegenda && (
+                    <button
+                      type="button"
+                      onClick={handleIniciarEdicaoLegenda}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent hover:bg-accent/80 border border-border text-[11px] font-bold text-foreground transition-colors cursor-pointer"
+                    >
+                      <Pencil className="w-3 h-3 text-primary" />
+                      <span>{textoLegenda ? 'Editar' : 'Adicionar'}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {editandoLegenda ? (
+              <div className="flex flex-col gap-2.5">
+                <Textarea
+                  value={rascunhoLegenda}
+                  onChange={(e) => setRascunhoLegenda(e.target.value)}
+                  rows={6}
+                  maxLength={LIMITE_CAMPO.legenda}
+                  placeholder="Escreva ou edite a legenda do Reels..."
+                  className="text-sm leading-relaxed"
+                  autoFocus
+                />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono text-muted-foreground">
+                    {rascunhoLegenda.length} / {LIMITE_CAMPO.legenda}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleCancelarEdicaoLegenda}
+                      disabled={salvandoLegenda}
+                      className="h-8 px-2.5 text-xs"
+                    >
+                      <X className="w-3.5 h-3.5 mr-1" />
+                      Cancelar
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={handleSalvarLegenda}
+                      loading={salvandoLegenda}
+                      className="h-8 px-3 text-xs font-bold"
+                    >
+                      <Check className="w-3.5 h-3.5 mr-1" />
+                      Salvar legenda
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ) : textoLegenda ? (
+              <div className="flex flex-col gap-2">
+                <div
+                  className={`text-sm leading-relaxed text-foreground/90 whitespace-pre-line break-words ${
+                    !legendaExpandida && legendaLonga ? 'line-clamp-4' : ''
+                  }`}
+                >
+                  <span className="font-bold text-foreground mr-1.5">{usernameLimpo}</span>
+                  {textoLegenda}
+                </div>
+                {legendaLonga && (
+                  <button
+                    type="button"
+                    onClick={() => setLegendaExpandida((v) => !v)}
+                    className="self-start inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer"
+                  >
+                    {legendaExpandida ? (
+                      <>
+                        <ChevronUp className="w-3.5 h-3.5" />
+                        <span>Recolher legenda</span>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="w-3.5 h-3.5" />
+                        <span>Ver legenda completa</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground italic">
+                Nenhuma legenda informada para este Reels.
+              </p>
+            )}
+          </section>
         )}
 
         {/* Card de Material em Alta Definição para o Cliente Baixar e Postar */}
@@ -771,6 +973,7 @@ export default function PaginaAprovacaoClient({ itemInicial, token }: PaginaApro
               arquivoVideo={arquivos[0] || null}
               titulo={item.titulo}
               legenda={item.legenda}
+              ocultarLegenda
               tempoAtual={videoTempo}
               onAtualizarTempo={setVideoTempo}
               onPedirAjuste={handleAbrirAjusteVideo}
@@ -839,7 +1042,7 @@ export default function PaginaAprovacaoClient({ itemInicial, token }: PaginaApro
           {/* Área Scrollável Central: Legenda e Comentários / Ajustes */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-card scrollbar-thin scrollbar-thumb-border">
             
-            {/* Item Principal: Legenda com Avatar e Username em Negrito */}
+            {/* Item Principal: Legenda com Avatar, Username em Negrito e Edição Inline */}
             <div className="flex items-start gap-3">
               <ClienteAvatar
                 nome={clienteNome}
@@ -848,16 +1051,72 @@ export default function PaginaAprovacaoClient({ itemInicial, token }: PaginaApro
                 tamanho="sm"
                 className="shrink-0 mt-0.5"
               />
-              <div className="flex flex-col text-xs leading-relaxed space-y-1.5 flex-1">
-                <div>
-                  <span className="font-bold text-foreground mr-1.5">{clienteInstagramUsername?.replace(/^@/, '') || clienteNome.replace(/^@/, '').toLowerCase().replace(/[^a-z0-9_.]/g, '_')}</span>
-                  <span className="text-foreground/90 whitespace-pre-line font-normal">
-                    {item.legenda || 'Nenhuma legenda informada para este post.'}
-                  </span>
-                </div>
-                <span className="text-xs text-muted-foreground font-medium tracking-wide uppercase pt-1">
-                  2 h • {isStory ? 'Story' : isReel ? 'Reels' : isCarrossel ? `Carrossel (${arquivos.length} fotos)` : 'Feed'}
-                </span>
+              <div className="flex flex-col text-xs leading-relaxed space-y-2 flex-1 min-w-0">
+                {editandoLegenda ? (
+                  <div className="flex flex-col gap-2">
+                    <Textarea
+                      value={rascunhoLegenda}
+                      onChange={(e) => setRascunhoLegenda(e.target.value)}
+                      rows={6}
+                      maxLength={LIMITE_CAMPO.legenda}
+                      placeholder="Escreva ou edite a legenda..."
+                      className="text-xs leading-relaxed"
+                      autoFocus
+                    />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-mono text-muted-foreground">
+                        {rascunhoLegenda.length} / {LIMITE_CAMPO.legenda}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleCancelarEdicaoLegenda}
+                          disabled={salvandoLegenda}
+                          className="h-7 px-2 text-xs"
+                        >
+                          Cancelar
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="primary"
+                          size="sm"
+                          onClick={handleSalvarLegenda}
+                          loading={salvandoLegenda}
+                          className="h-7 px-2.5 text-xs font-bold"
+                        >
+                          <Check className="w-3 h-3 mr-1" />
+                          Salvar legenda
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="break-words">
+                      <span className="font-bold text-foreground mr-1.5">{usernameLimpo}</span>
+                      <span className="text-foreground/90 whitespace-pre-line font-normal">
+                        {item.legenda || 'Nenhuma legenda informada para este post.'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <span className="text-xs text-muted-foreground font-medium tracking-wide uppercase">
+                        2 h • {isStory ? 'Story' : isReel ? 'Reels' : isCarrossel ? `Carrossel (${arquivos.length} fotos)` : 'Feed'}
+                      </span>
+                      {podeEditarLegenda && !isStory && (
+                        <button
+                          type="button"
+                          onClick={handleIniciarEdicaoLegenda}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          <span>Editar legenda</span>
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 

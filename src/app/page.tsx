@@ -1004,7 +1004,7 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="h-dvh w-screen overflow-hidden flex bg-background text-foreground font-sans antialiased">
+    <div className="h-dvh w-full max-w-full overflow-hidden flex bg-background text-foreground font-sans antialiased">
       <CommandPalette open={paletteAberta} onOpenChange={setPaletteAberta} itens={itensBusca} />
       {/* Overlay para o Menu Mobile */}
       {isMobileMenuOpen && (
@@ -1190,27 +1190,29 @@ export default function Dashboard() {
       </aside>
 
       {/* Main Content Area — Scroll independente */}
-      <div className="flex-1 flex flex-col h-full min-w-0 overflow-y-auto relative">
+      <div className="flex-1 flex flex-col h-full min-w-0 overflow-y-auto overflow-x-hidden relative">
 
         {/* Mobile Top Bar */}
-        <div className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-1.5 pt-[calc(0.375rem+env(safe-area-inset-top))] bg-card/90 backdrop-blur-xl border-b border-border">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <div className="md:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-3 py-1.5 pt-[calc(0.375rem+env(safe-area-inset-top))] bg-card/90 backdrop-blur-xl border-b border-border w-full max-w-full min-w-0 overflow-x-clip">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
             <button
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Abrir menu de navegação"
-              className="-ml-2 size-10 inline-flex items-center justify-center rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer"
+              data-compact="true"
+              className="-ml-1 size-9 shrink-0 inline-flex items-center justify-center rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
             </button>
-            <Logo className="h-6 w-auto" />
+            <Logo className="h-5 sm:h-6 w-auto min-w-0 max-w-[96px] sm:max-w-none shrink" />
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             <NotificacoesSino onAbrir={abrirNotificacao} />
             <button
               type="button"
               onClick={() => setPaletteAberta(true)}
               aria-label="Busca rápida"
-              className="size-10 inline-flex items-center justify-center rounded-xl hover:bg-accent text-muted-foreground hover:text-foreground cursor-pointer"
+              data-compact="true"
+              className="size-9 inline-flex items-center justify-center rounded-xl hover:bg-accent text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -1219,7 +1221,8 @@ export default function Dashboard() {
               onClick={atualizarTudo}
               disabled={atualizando}
               aria-label="Atualizar dados"
-              className="size-10 inline-flex items-center justify-center rounded-xl hover:bg-accent text-muted-foreground hover:text-foreground cursor-pointer disabled:cursor-wait"
+              data-compact="true"
+              className="size-9 inline-flex items-center justify-center rounded-xl hover:bg-accent text-muted-foreground hover:text-foreground cursor-pointer disabled:cursor-wait"
             >
               <RefreshCw className={`w-4 h-4 ${atualizando ? 'animate-spin' : ''}`} />
             </button>
@@ -1228,7 +1231,8 @@ export default function Dashboard() {
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Mudar para o Modo Claro' : 'Mudar para o Dark Mode'}
-              className="size-10 rounded-xl bg-card hover:bg-accent border border-border text-foreground transition-ui duration-150 cursor-pointer shadow-2xs flex items-center justify-center"
+              data-compact="true"
+              className="size-9 rounded-xl bg-card hover:bg-accent border border-border text-foreground transition-ui duration-150 cursor-pointer shadow-2xs flex items-center justify-center"
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-primary animate-in spin-in-180 duration-200" />
@@ -1362,7 +1366,7 @@ export default function Dashboard() {
             <div className="h-full w-1/3 bg-primary animate-[progresso_1.1s_ease-in-out_infinite]" />
           </div>
         )}
-        <main aria-busy={trocandoConta} className={`flex-1 min-w-0 max-w-full p-4 sm:p-6 md:p-8 max-md:pb-[calc(7.5rem+env(safe-area-inset-bottom))] bg-background w-full mx-auto space-y-6 ${activeTab === 'esteira' ? 'max-w-none' : 'max-w-7xl 2xl:max-w-[1800px] 3xl:max-w-[2200px]'}`}>
+        <main aria-busy={trocandoConta} className={`flex-1 min-w-0 max-w-full overflow-x-clip p-4 sm:p-6 md:p-8 max-md:pb-[calc(7.5rem+env(safe-area-inset-bottom))] bg-background w-full mx-auto space-y-6 ${activeTab === 'esteira' ? 'max-w-none' : 'max-w-7xl 2xl:max-w-[1800px] 3xl:max-w-[2200px]'}`}>
           {/* Entrada só com opacidade e sem esperar a saída da tela anterior: a troca
               é imediata (interrompível) e, com "reduzir movimento", segue sendo só fade. */}
           
@@ -1382,6 +1386,7 @@ export default function Dashboard() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="min-w-0 max-w-full"
           >
           {/* TAB 0: MEU DIA (COCKPIT OPERACIONAL DO MEMBRO) */}
           {activeTab === 'meu_dia' && (

@@ -525,9 +525,9 @@ export default function RotinaTab({ showToast, onAbrirDemanda }: RotinaTabProps)
       {composerAberto && (
       <Card className="p-4 rounded-2xl border border-primary/30 bg-card shadow-sm animate-fade-in">
         <form onSubmit={handleCriarTarefa} className="flex flex-col gap-3">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
             <div
-              className="flex items-center gap-1 bg-accent/60 p-1 rounded-xl border border-border text-xs shrink-0"
+              className="flex items-center gap-1 bg-accent/60 p-1 rounded-xl border border-border text-xs sm:shrink-0 max-w-full overflow-x-auto scrollbar-none"
               role="radiogroup"
               aria-label="Tipo da tarefa"
             >

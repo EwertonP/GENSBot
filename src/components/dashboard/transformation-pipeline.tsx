@@ -97,7 +97,7 @@ export function TransformationPipeline({
   const items = steps && steps.length > 0 ? steps : defaultSteps;
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 shadow-2xs flex flex-col gap-6">
+    <div className="rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-2xs flex flex-col gap-6 min-w-0 max-w-full overflow-hidden">
       {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-4">
         <div>

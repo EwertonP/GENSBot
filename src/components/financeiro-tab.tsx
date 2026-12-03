@@ -242,12 +242,12 @@ export default function FinanceiroTab({ showToast }: FinanceiroTabProps) {
   return (
     <div className="flex flex-col gap-6 pb-12 max-w-6xl mx-auto animate-fade-in">
       {/* 1. Barra Superior: Abas de Navegação + Seletor de Mês + Ações */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between min-w-0 max-w-full">
+        <div className="flex flex-wrap items-center gap-3 min-w-0 max-w-full">
           <div
             role="group"
             aria-label="Áreas do Financeiro"
-            className="flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-2xs"
+            className="flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-2xs max-w-full overflow-x-auto scrollbar-none"
           >
             {(
               [
@@ -269,20 +269,20 @@ export default function FinanceiroTab({ showToast }: FinanceiroTabProps) {
             ))}
           </div>
 
-          <div className="flex items-center gap-1 rounded-full border border-border bg-card p-1">
-            <IconButton label="Mês anterior" onClick={() => irParaMes(-1)} className="rounded-full">
+          <div className="flex items-center gap-1 rounded-full border border-border bg-card p-1 max-w-full min-w-0">
+            <IconButton label="Mês anterior" onClick={() => irParaMes(-1)} className="rounded-full" data-compact="true">
               <ChevronLeft />
             </IconButton>
-            <span className="min-w-32 text-center text-xs sm:text-sm font-semibold text-foreground first-letter:uppercase">
+            <span className="min-w-28 sm:min-w-32 text-center text-xs sm:text-sm font-semibold text-foreground first-letter:uppercase truncate">
               {rotuloMes(mes)}
             </span>
-            <IconButton label="Próximo mês" onClick={() => irParaMes(1)} className="rounded-full">
+            <IconButton label="Próximo mês" onClick={() => irParaMes(1)} className="rounded-full" data-compact="true">
               <ChevronRight />
             </IconButton>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           {contas.length > 1 && (
             <Button
               variant="outline"

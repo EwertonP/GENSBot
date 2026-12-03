@@ -27,7 +27,7 @@ export function PageHeader({ icon: Icon, title, description, actions, as: Tag = 
         </Tag>
         {description && <p className="mt-2 max-sm:hidden max-w-prose text-sm text-muted-foreground text-pretty">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }

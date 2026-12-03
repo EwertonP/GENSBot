@@ -150,16 +150,16 @@ export function PainelProdutividade({ showToast }: PainelProdutividadeProps) {
   return (
     <div className="flex flex-col gap-6">
       {/* Barra de Filtros e Período */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-card p-4 rounded-2xl border border-border shadow-2xs">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-card p-4 rounded-2xl border border-border shadow-2xs min-w-0 max-w-full">
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto min-w-0">
+          <div className="flex items-center gap-2 shrink-0">
             <Calendar className="size-4 text-muted-foreground" />
             <span className="text-xs font-semibold text-foreground">Mês de Referência:</span>
           </div>
           <Select
             value={mesSelecionado}
             onChange={(e) => setMesSelecionado(e.target.value)}
-            className="w-48 text-xs font-medium"
+            className="w-full sm:w-48 text-xs font-medium min-w-0"
             aria-label="Mês de referência"
           >
             {mesesOpcoes.map((m) => (
@@ -172,7 +172,7 @@ export function PainelProdutividade({ showToast }: PainelProdutividadeProps) {
         </div>
 
         {/* Alternador de Visualização Interna */}
-        <div className="inline-flex rounded-xl bg-muted/60 p-1 border border-border/40">
+        <div className="inline-flex rounded-xl bg-muted/60 p-1 border border-border/40 max-w-full overflow-x-auto scrollbar-none">
           <SegmentedItem
             active={visaoInterna === 'membros'}
             group="prod-visao"

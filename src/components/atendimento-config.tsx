@@ -321,7 +321,7 @@ export function AtendimentoConfig({
 
       {/* 1. Agenda */}
       <div className={cartao}>
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 font-medium text-sm"><CalendarCheck className="w-4 h-4" /> 1. Agenda (Cal.com)</div>
           <Badge variant={agendaOk ? 'success' : 'muted'} className="text-xs">{agendaOk ? 'Conectada' : 'Não conectada'}</Badge>
         </div>
@@ -356,7 +356,7 @@ export function AtendimentoConfig({
 
       {/* 2. WhatsApp e ritmo */}
       <div className={cartao}>
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 font-medium text-sm"><MessageCircle className="w-4 h-4" /> 2. WhatsApp (OpenWA)</div>
           <Badge variant={config.webhookOpenwaRegistrado ? 'success' : 'muted'} className="text-xs">
             {config.webhookOpenwaRegistrado ? 'Webhook cadastrado' : 'Webhook pendente'}
@@ -427,7 +427,7 @@ export function AtendimentoConfig({
         ) : null}
 
         <div className="pt-2 border-t border-border space-y-3">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2 font-medium text-sm"><QrCode className="w-4 h-4" /> Conectar o número</div>
             <Badge variant={sessaoEstado?.conectada ? 'success' : 'muted'} className="text-xs">
               {sessaoEstado?.conectada ? 'Conectado' : sessaoEstado?.existe ? 'Aguardando leitura do QR' : 'Não conectado'}
@@ -466,7 +466,7 @@ export function AtendimentoConfig({
 
       {/* 3. Ligar */}
       <div className={cartao}>
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 font-medium text-sm"><Power className="w-4 h-4" /> 3. Ligar o atendimento</div>
           <Badge variant={config.ligado ? 'success' : 'muted'} className="text-xs">{config.ligado ? 'Ligado' : 'Desligado'}</Badge>
         </div>

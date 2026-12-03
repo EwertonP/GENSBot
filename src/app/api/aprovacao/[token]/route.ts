@@ -8,6 +8,7 @@ import {
   type ComentarioRevisao,
   type StatusConteudo,
 } from '@/lib/conteudo';
+import { LIMITE_CAMPO } from '@/lib/sugestoes-texto';
 
 export async function GET(_req: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -85,12 +86,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
 
   try {
     const body = await req.json();
-    const { acao, texto, slide_index, timestamp_seconds, autor } = body;
+    const { acao, texto, legenda, slide_index, timestamp_seconds, autor } = body;
 
     // 1. Busca o item atual
     const { data: item, error: fetchErr } = await supabase
       .from('conteudo_items')
-      .select('id, status, comentarios_revisao, historico_atividades')
+      .select('id, status, legenda, comentarios_revisao, historico_atividades')
       .eq('token_aprovacao', token)
       .single();
 
@@ -158,6 +159,28 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
         texto: `Ajustes solicitados pelo cliente: "${texto.trim()}"`,
         criado_em: new Date().toISOString(),
       });
+    } else if (acao === 'editar_legenda') {
+      if (typeof legenda !== 'string') {
+        return NextResponse.json({ error: 'Legenda inválida.' }, { status: 400 });
+      }
+      const novaLegenda = legenda.replace(/\r\n/g, '\n').trim();
+      if (novaLegenda.length > LIMITE_CAMPO.legenda) {
+        return NextResponse.json(
+          { error: `A legenda aceita no máximo ${LIMITE_CAMPO.legenda} caracteres.` },
+          { status: 400 }
+        );
+      }
+
+      const legendaAtual = (item.legenda ?? '').replace(/\r\n/g, '\n').trim();
+      if (novaLegenda !== legendaAtual) {
+        historico.push({
+          id: crypto.randomUUID(),
+          tipo: 'comentario',
+          autor_nome: nomeAutor,
+          texto: 'Legenda editada pelo cliente na tela de aprovação.',
+          criado_em: new Date().toISOString(),
+        });
+      }
     } else {
       return NextResponse.json({ error: 'Ação não reconhecida' }, { status: 400 });
     }
@@ -169,7 +192,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
       atualizado_em: new Date().toISOString(),
     };
 
-    if (acao === 'aprovar') {
+    if (acao === 'editar_legenda') {
+      payloadUpdate.legenda = (legenda as string).replace(/\r\n/g, '\n').trim();
+    } else if (acao === 'aprovar') {
       // Quando o post vai para agendamento, já está pronto e concluído pela equipe
       payloadUpdate.concluida = true;
     } else if (acao === 'ajuste') {
@@ -189,7 +214,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     }
 
     // Se o item estiver vinculado ao Notion, escreve de volta no Notion com nomes candidatos
-    if (updated.notion_page_id) {
+    if (updated.notion_page_id && (acao === 'aprovar' || acao === 'ajuste')) {
       import('@/lib/notion').then(({ updateNotionPageStatus }) => {
         if (acao === 'aprovar') {
           updateNotionPageStatus(updated.notion_page_id, ['Aprovado', 'Agendado', 'Pronto para Publicar', 'Pronto']).catch(() => {});
@@ -199,11 +224,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
       });
     }
 
-    if (acao === 'aprovar' || acao === 'ajuste') {
+    if (acao === 'aprovar' || acao === 'ajuste' || acao === 'editar_legenda') {
       const resp = [updated.responsavel_id, ...(Array.isArray(updated.co_responsaveis_ids) ? updated.co_responsaveis_ids : [])];
+      const configNotif =
+        acao === 'aprovar'
+          ? { tipo: 'cliente_aprovou' as const, titulo: 'Cliente aprovou uma peça' }
+          : acao === 'ajuste'
+          ? { tipo: 'cliente_pediu_ajuste' as const, titulo: 'Cliente pediu ajuste' }
+          : { tipo: 'cliente_sugeriu_texto' as const, titulo: 'Cliente editou a legenda' };
       await notificar(resp, {
-        tipo: acao === 'aprovar' ? 'cliente_aprovou' : 'cliente_pediu_ajuste',
-        titulo: acao === 'aprovar' ? 'Cliente aprovou uma peça' : 'Cliente pediu ajuste',
+        ...configNotif,
         corpo: updated.titulo || 'Publicação',
         url: `/?tab=esteira&item=${updated.id}`,
       });

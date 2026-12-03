@@ -98,7 +98,7 @@ export default function DashboardContentPanel({ selectedAccountId, withAccount }
         </div>
 
         {/* Abas por Formato: Todos, Reels, Posts, Stories */}
-        <div className="flex items-center gap-1 bg-accent/60 p-1 rounded-2xl border border-border self-start sm:self-auto shadow-2xs">
+        <div className="flex items-center gap-1 bg-accent/60 p-1 rounded-2xl border border-border self-start sm:self-auto shadow-2xs max-w-full overflow-x-auto scrollbar-none">
           {[
             { id: 'all' as const, label: 'Todos' },
             { id: 'reels' as const, label: 'Reels', icon: Clapperboard },

@@ -34,6 +34,7 @@ interface InstagramReelsPreviewProps {
   arquivoVideo?: ArquivoConteudo | null;
   titulo?: string | null;
   legenda?: string | null;
+  ocultarLegenda?: boolean;
   tempoAtual: number;
   onAtualizarTempo: (segundos: number) => void;
   onPedirAjuste?: (segundos: number) => void;
@@ -49,6 +50,7 @@ export function InstagramReelsPreview({
   arquivoVideo,
   titulo,
   legenda,
+  ocultarLegenda = false,
   tempoAtual,
   onAtualizarTempo,
   onPedirAjuste,
@@ -254,13 +256,15 @@ export function InstagramReelsPreview({
             </button>
           </div>
 
-          {/* Legenda com Expansão inline e autor colado */}
-          {legenda && (
+          {/* Legenda com Expansão controlada (não sobe cobrindo todo o vídeo) */}
+          {!ocultarLegenda && legenda && (
             <div className="text-xs drop-shadow leading-relaxed text-white/95">
-              <span className="font-bold mr-1.5">{usernameLimpo}</span>
-              <span className={expandido ? 'whitespace-pre-line' : 'line-clamp-2'}>
-                {legenda}
-              </span>
+              <div className={expandido ? 'max-h-36 overflow-y-auto pr-1 scrollbar-thin' : undefined}>
+                <span className="font-bold mr-1.5">{usernameLimpo}</span>
+                <span className={expandido ? 'whitespace-pre-line' : 'line-clamp-2'}>
+                  {legenda}
+                </span>
+              </div>
               {legenda.length > 50 && (
                 <button
                   type="button"
@@ -268,9 +272,9 @@ export function InstagramReelsPreview({
                     e.stopPropagation();
                     setExpandido(!expandido);
                   }}
-                  className="text-white/80 font-semibold ml-1 hover:underline cursor-pointer"
+                  className="text-white/90 font-semibold mt-0.5 hover:underline cursor-pointer"
                 >
-                  {expandido ? ' menos' : '... mais'}
+                  {expandido ? 'Recolher' : '... mais'}
                 </button>
               )}
             </div>

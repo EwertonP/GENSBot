@@ -1182,10 +1182,10 @@ export default function PublishPanel({
         eyebrow="Estúdio & Esteira de Publicação"
         title="Agendamentos & Fila do Instagram"
         actions={
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0 max-w-full">
             {/* Identificação da Conta Vinculada */}
             {workspace?.tipo === 'cliente' ? (
-              <div className="flex items-center gap-2.5 bg-card/90 backdrop-blur-xs px-3 py-1.5 rounded-2xl border border-border/70 shadow-2xs">
+              <div className="flex flex-wrap items-center gap-2 bg-card/90 backdrop-blur-xs px-3 py-1.5 rounded-2xl border border-border/70 shadow-2xs min-w-0 max-w-full">
                 <span className="text-xs font-bold text-muted-foreground">Publicando em:</span>
                 {workspace.instagramUsername ? (
                   <div className="flex items-center gap-2">
@@ -2267,9 +2267,9 @@ export default function PublishPanel({
           </div>
 
           {/* Filtros de Escopo de Conta e Status */}
-          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto text-xs">
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto text-xs min-w-0 max-w-full">
             {/* Seletor de Escopo de Conta */}
-            <div className="flex items-center gap-1 bg-accent/60 p-1 rounded-2xl border border-border">
+            <div className="flex items-center gap-1 bg-accent/60 p-1 rounded-2xl border border-border max-w-full overflow-x-auto scrollbar-none">
               <SegmentedItem
                 type="button"
                 onClick={() => setFilaContaFiltro('target')}
@@ -2291,7 +2291,7 @@ export default function PublishPanel({
             </div>
 
             {/* Filtros de Status com Contadores */}
-            <div className="flex items-center gap-1 bg-accent/60 p-1 rounded-2xl border border-border">
+            <div className="flex items-center gap-1 bg-accent/60 p-1 rounded-2xl border border-border max-w-full overflow-x-auto scrollbar-none">
               {[
                 { id: 'all' as const, label: 'Todas', count: posts.length },
                 { id: 'scheduled' as const, label: 'Agendadas', count: agendadasCount },

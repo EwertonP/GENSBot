@@ -98,7 +98,7 @@ export function VisualSystemShowcase({
   const activeItem = showcaseItems[selectedIdx] || showcaseItems[0];
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 shadow-2xs flex flex-col gap-6">
+    <div className="rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-2xs flex flex-col gap-6 min-w-0 max-w-full overflow-hidden">
       {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-4">
         <div>
@@ -175,7 +175,7 @@ export function VisualSystemShowcase({
         </div>
 
         {/* Lista de Ativos Interativos (7 colunas) */}
-        <div className="lg:col-span-7 flex flex-col gap-3">
+        <div className="lg:col-span-7 flex flex-col gap-3 min-w-0">
           <div className="text-xs font-bold tracking-wide uppercase text-muted-foreground mb-1">
             Selecione uma peça para inspecionar
           </div>
@@ -186,13 +186,13 @@ export function VisualSystemShowcase({
               <div
                 key={item.id}
                 onClick={() => setSelectedIdx(idx)}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                className={`p-4 rounded-2xl border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0 ${
                   isSelected
                     ? 'bg-primary/10 border-primary shadow-xs ring-1 ring-primary/30'
                     : 'bg-card border-border hover:border-border-strong hover:bg-secondary/40'
                 }`}
               >
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-3 min-w-0">
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                       item.type === 'blog_post'
@@ -206,7 +206,7 @@ export function VisualSystemShowcase({
                       <Sparkles className="w-5 h-5 text-primary" />
                     )}
                   </div>
-                  <div className="flex flex-col gap-0.5">
+                  <div className="flex flex-col gap-0.5 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary text-brand-text">
                         {item.badge}

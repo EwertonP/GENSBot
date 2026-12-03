@@ -179,8 +179,8 @@ function SmoothAreaChart({
   };
 
   return (
-    <div className="flex flex-col gap-3 w-full">
-      <div className="relative w-full h-52 select-none">
+    <div className="flex flex-col gap-3 w-full min-w-0 max-w-full overflow-hidden">
+      <div className="relative w-full h-52 select-none overflow-hidden">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-full overflow-visible"
@@ -255,8 +255,8 @@ function SmoothAreaChart({
       </div>
 
       {/* Legenda do Gráfico */}
-      <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground pt-1 border-t border-border">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <span className="flex items-center gap-1.5 font-bold text-foreground">
             <span className="w-2.5 h-2.5 rounded-full bg-foreground" /> {labelA}
           </span>
@@ -461,7 +461,7 @@ export default function DashboardHome({
   })();
 
   return (
-    <div className="flex flex-col gap-8 animate-fade-in pb-12">
+    <div className="flex flex-col gap-8 animate-fade-in pb-12 min-w-0 max-w-full overflow-x-clip">
       {/* 0. Alertas Críticos do Sistema */}
       {alerts.length > 0 && (
         <section className="flex flex-col gap-2">
@@ -482,8 +482,8 @@ export default function DashboardHome({
       )}
 
       {/* 0. Seletor de Modo da Home (Operacional vs Métricas) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2.5 rounded-2xl border border-border shadow-2xs">
-        <div className="flex items-center gap-1.5 p-1 bg-accent/60 rounded-xl border border-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2.5 rounded-2xl border border-border shadow-2xs min-w-0 max-w-full">
+        <div className="flex items-center gap-1.5 p-1 bg-accent/60 rounded-xl border border-border max-w-full overflow-x-auto scrollbar-none">
           <SegmentedItem
             type="button"
             onClick={() => setHomeMode('demandas')}
@@ -513,12 +513,12 @@ export default function DashboardHome({
         </div>
 
         {homeMode === 'demandas' && (
-          <div className="flex items-center gap-2 px-1">
-            <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">Ver como:</span>
+          <div className="flex items-center gap-2 px-1 w-full sm:w-auto min-w-0">
+            <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap shrink-0">Ver como:</span>
             <Select
               value={verComo}
               onChange={(e) => setVerComo(e.target.value)}
-              className="h-10 sm:h-9 text-xs font-semibold bg-accent/50 border border-input rounded-xl px-2.5 text-foreground focus:outline-none cursor-pointer"
+              className="h-10 sm:h-9 text-xs font-semibold bg-accent/50 border border-input rounded-xl px-2.5 text-foreground focus:outline-none cursor-pointer min-w-0 flex-1 sm:flex-none"
             >
               <option value="all">Toda a equipe ({demandas.length} demandas)</option>
               {membros.map((m) => (
@@ -609,8 +609,8 @@ export default function DashboardHome({
           </HeroGradientPanel>
 
           {/* Seção Minha Semana (Grade 7 Dias Seg a Dom) */}
-          <div className="p-5 rounded-3xl bg-card border border-border shadow-2xs flex flex-col gap-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
+          <div className="p-4 sm:p-5 rounded-3xl bg-card border border-border shadow-2xs flex flex-col gap-4 min-w-0 max-w-full">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3 min-w-0">
               <div>
                 <h4 className="text-base font-bold font-display text-foreground tracking-tight flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-primary" />
@@ -641,7 +641,7 @@ export default function DashboardHome({
                   return (
                     <div
                       key={dia.dataIso}
-                      className={`flex flex-col gap-2 p-3 rounded-2xl border transition-ui ${
+                      className={`min-w-0 flex flex-col gap-2 p-3 rounded-2xl border transition-ui ${
                         dia.eHoje
                           ? 'bg-accent/40 border-primary/40 shadow-xs ring-1 ring-primary/20'
                           : 'bg-background/60 border-border'
@@ -712,14 +712,14 @@ export default function DashboardHome({
           </div>
 
           {/* 2 Colunas Operacionais: Demandas Prioritárias vs Rotina de Hoje */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0">
             {/* Coluna 1: Demandas Prioritárias na Esteira */}
-            <div className="p-5 rounded-3xl bg-card border border-border shadow-2xs flex flex-col gap-3.5">
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <div>
-                  <h4 className="text-base font-bold font-display text-foreground tracking-tight flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-primary" />
-                    <span>Demandas em Andamento ({demandasAtivas.length})</span>
+            <div className="p-4 sm:p-5 rounded-3xl bg-card border border-border shadow-2xs flex flex-col gap-3.5 min-w-0 max-w-full">
+              <div className="flex items-center justify-between gap-2 border-b border-border pb-3 min-w-0">
+                <div className="min-w-0">
+                  <h4 className="text-sm sm:text-base font-bold font-display text-foreground tracking-tight flex items-center gap-2">
+                    <Layers className="w-4 h-4 text-primary shrink-0" />
+                    <span className="truncate">Demandas em Andamento ({demandasAtivas.length})</span>
                   </h4>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     Fila de produção e aprovações pendentes atribuídas.
@@ -730,7 +730,7 @@ export default function DashboardHome({
                   variant="ghost"
                   size="sm"
                   onClick={() => onNavigateTab?.('esteira')}
-                  className="text-xs text-primary hover:text-primary font-semibold"
+                  className="text-xs text-primary hover:text-primary font-semibold shrink-0 whitespace-nowrap"
                 >
                   Ver esteira →
                 </Button>
@@ -789,12 +789,12 @@ export default function DashboardHome({
             </div>
 
             {/* Coluna 2: Afazeres de Rotina da Agência */}
-            <div className="p-5 rounded-3xl bg-card border border-border shadow-2xs flex flex-col gap-3.5">
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <div>
-                  <h4 className="text-base font-bold font-display text-foreground tracking-tight flex items-center gap-2">
-                    <CheckSquare className="w-4 h-4 text-primary" />
-                    <span>Rotina da Agência ({tarefasFiltradas.length})</span>
+            <div className="p-4 sm:p-5 rounded-3xl bg-card border border-border shadow-2xs flex flex-col gap-3.5 min-w-0 max-w-full">
+              <div className="flex items-center justify-between gap-2 border-b border-border pb-3 min-w-0">
+                <div className="min-w-0">
+                  <h4 className="text-sm sm:text-base font-bold font-display text-foreground tracking-tight flex items-center gap-2">
+                    <CheckSquare className="w-4 h-4 text-primary shrink-0" />
+                    <span className="truncate">Rotina da Agência ({tarefasFiltradas.length})</span>
                   </h4>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     Tarefas operacionais internas. Marque para concluir.
@@ -805,7 +805,7 @@ export default function DashboardHome({
                   variant="ghost"
                   size="sm"
                   onClick={() => onNavigateTab?.('rotina')}
-                  className="text-xs text-primary hover:text-primary font-semibold"
+                  className="text-xs text-primary hover:text-primary font-semibold shrink-0 whitespace-nowrap"
                 >
                   Ver rotina →
                 </Button>
@@ -879,7 +879,7 @@ export default function DashboardHome({
             </div>
 
         {/* Switcher de Período em Pílulas (Padrão Instagram / Linear) */}
-        <div className="flex items-center gap-1 bg-accent/60 p-1 rounded-2xl border border-border self-start sm:self-auto shadow-2xs">
+        <div className="flex items-center gap-1 bg-accent/60 p-1 rounded-2xl border border-border self-start sm:self-auto shadow-2xs max-w-full overflow-x-auto scrollbar-none">
           {([
             { days: 7 as const, label: '7 dias' },
             { days: 14 as const, label: '14 dias' },

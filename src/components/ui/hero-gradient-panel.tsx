@@ -27,14 +27,14 @@ export function HeroGradientPanel({
 }: HeroGradientPanelProps) {
   return (
     <div
-      className={`rounded-3xl border border-border/80 bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:p-6 shadow-xs flex flex-col gap-5 ${className}`}
+      className={`rounded-3xl border border-border/80 bg-gradient-to-br from-primary/10 via-card to-card p-4 sm:p-6 shadow-xs flex flex-col gap-4 sm:gap-5 min-w-0 max-w-full overflow-hidden ${className}`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 min-w-0">
         <div className="min-w-0">
           {eyebrow && (
             <div className="text-xs text-muted-foreground first-letter:uppercase">{eyebrow}</div>
           )}
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-0.5">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-0.5 break-words">
             {title}
           </h2>
           {subtitle && (
@@ -43,7 +43,7 @@ export function HeroGradientPanel({
         </div>
 
         {(badge || actions) && (
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
             {badge && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/15 border border-primary/25 text-xs font-semibold text-foreground">
                 {BadgeIcon && <BadgeIcon className="size-3.5 text-primary" />}
@@ -108,11 +108,11 @@ export function HeroKpiCard({
     <Tag
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`rounded-2xl border bg-card/90 backdrop-blur-xs p-4 flex flex-col justify-between gap-2 shadow-2xs text-left transition-ui ${
+      className={`rounded-2xl border bg-card/90 backdrop-blur-xs p-3.5 sm:p-4 flex flex-col justify-between gap-2 shadow-2xs text-left transition-ui min-w-0 overflow-hidden ${
         active ? 'border-primary ring-1 ring-primary/30' : 'border-border/70'
       } ${onClick ? 'cursor-pointer hover:border-primary/50 hover:shadow-xs' : ''} ${className}`}
     >
-      <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground w-full">
+      <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground w-full min-w-0">
         {Icon && (
           <span className={`grid size-7 place-items-center rounded-xl shrink-0 ${ICON_TONES[iconTone]}`}>
             <Icon className="size-3.5" />
@@ -121,11 +121,11 @@ export function HeroKpiCard({
         <span className="truncate">{label}</span>
       </div>
 
-      <div className={`font-display text-2xl sm:text-3xl font-bold tabular-nums tracking-tight ${VALUE_TONES[valueTone]}`}>
+      <div className={`font-display text-xl sm:text-2xl lg:text-3xl font-bold tabular-nums tracking-tight min-w-0 break-words ${VALUE_TONES[valueTone]}`}>
         {value}
       </div>
 
-      {hint && <div className="text-[11px] text-muted-foreground">{hint}</div>}
+      {hint && <div className="text-[11px] text-muted-foreground break-words">{hint}</div>}
     </Tag>
   );
 }
