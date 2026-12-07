@@ -24,7 +24,7 @@ Todas com testes automatizados e consultas validadas contra o banco real antes d
 
 ---
 
-## Catálogo completo (44 ferramentas)
+## Catálogo completo (50 ferramentas)
 
 ### Operação e clientes
 | Ferramenta | Faz o quê |
@@ -32,7 +32,13 @@ Todas com testes automatizados e consultas validadas contra o banco real antes d
 | `resumo_operacao` | Visão geral: demandas por etapa, tarefas atrasadas, aprovações pendentes. |
 | `listar_clientes` | Clientes da agência. |
 | `ler_cliente` | Detalhe de um cliente. |
+| `criar_cliente` | Cadastra um cliente (só master). Só `nome` é obrigatório; mesmos campos e validação da tela. `conta` = @ do Instagram para vincular. |
+| `editar_cliente` | Edita a ficha de um cliente da agência (só master). Envie só o que muda. `ativo: false` arquiva, `true` restaura; `conta: null` desvincula o Instagram. |
 | `listar_membros` | Equipe da agência. |
+
+Cadastro e edição de cliente (`ferramentas-clientes.ts`): usam o mesmo `parseClienteInput` de `POST /api/clientes` e `PATCH /api/clientes/[id]`, então campo, limite e mensagem de erro são os da tela. Diferenças de propósito: não aceitam o grupo de WhatsApp (é salvo por membro, só pela tela), os tokens de link público (gerados pelo sistema) nem `instagram_account_id` cru (o vínculo entra por `conta`, conferida entre as contas da agência). Responsáveis (`responsavel_venda_id`, `responsavel_fixo_id`) precisam ser membros ativos da agência. Não existe ferramenta de apagar cliente.
+
+Exemplos de pedido: "cadastra o cliente Clínica Sol, nicho dermatologia, 12 posts e 4 reels por mês, Instagram @clinicasol"; "muda o tom de voz da Dra. Ana para mais leve"; "arquiva o cliente X".
 
 ### Esteira de conteúdo (demandas) e rotina
 | Ferramenta | Faz o quê |

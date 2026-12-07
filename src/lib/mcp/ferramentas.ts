@@ -87,11 +87,11 @@ function mesParaData(mes: string): string {
 function hojeISO() {
   return new Date().toISOString().slice(0, 10);
 }
-function exigirMaster(ctx: ContextoMcp, acao: string) {
+export function exigirMaster(ctx: ContextoMcp, acao: string) {
   if (ctx.papel !== 'master') throw new ErroFerramenta(`Só administradores (master) podem ${acao}.`);
 }
 
-async function membroDaAgencia(ctx: ContextoMcp, id: string | null, campo: string) {
+export async function membroDaAgencia(ctx: ContextoMcp, id: string | null, campo: string) {
   if (!id) return;
   const { data: m } = await db.from('membros').select('id').eq('id', id).eq('agencia_id', ctx.agenciaId).eq('ativo', true).maybeSingle();
   if (!m) throw new ErroFerramenta(`"${campo}" não é um membro ativo da agência. Use listar_membros.`);
