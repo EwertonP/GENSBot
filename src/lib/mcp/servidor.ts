@@ -18,6 +18,7 @@ import { FERRAMENTAS_C13 } from './ferramentas-c13';
 import { FERRAMENTAS_C14 } from './ferramentas-c14';
 import { FERRAMENTAS_CRM } from './ferramentas-crm';
 import { FERRAMENTAS_SAUDE } from './ferramentas-saude';
+import { FERRAMENTAS_CLIENTES } from './ferramentas-clientes';
 
 const FERRAMENTAS = [
   ...FERRAMENTAS_C1,
@@ -34,6 +35,7 @@ const FERRAMENTAS = [
   ...FERRAMENTAS_C14,
   ...FERRAMENTAS_CRM,
   ...FERRAMENTAS_SAUDE,
+  ...FERRAMENTAS_CLIENTES,
 ];
 
 export const VERSOES_PROTOCOLO = ['2025-06-18', '2025-03-26', '2024-11-05'];

@@ -113,7 +113,7 @@ export type ParseResult<T> = { ok: true; data: T } | { ok: false; error: string 
 type TextRule = { kind: 'text'; max: number };
 type IntRule = { kind: 'int'; min: number; max: number };
 type MoneyRule = { kind: 'money'; max: number };
-type Rule =
+export type Rule =
   | TextRule
   | IntRule
   | MoneyRule
@@ -127,7 +127,7 @@ const text = (max: number): TextRule => ({ kind: 'text', max });
 const int = (min: number, max: number): IntRule => ({ kind: 'int', min, max });
 
 // Whitelist. Tudo que não está aqui é descartado em silêncio.
-const CLIENTE_FIELDS: Record<string, Rule> = {
+export const CLIENTE_FIELDS: Record<string, Rule> = {
   nome: text(120),
   foto_url: text(2000),
   cor: { kind: 'color' },
