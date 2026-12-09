@@ -1,50 +1,30 @@
 import { NextResponse } from 'next/server';
-import { getContextoAgencia, respostaSeMembroEscopado } from '@/lib/clientes-server';
-import { supabase as serviceSupabase } from '@/lib/supabase';
-import { normalizarAdAccountId, obterMetricasConta } from '@/lib/meta-ads/client';
+import { getContextoAgencia, respostaErro } from '@/lib/clientes-server';
+import { normalizarContaAnuncio, tokenMetaAds, verificarConta } from '@/lib/meta-ads/acesso';
+import { obterMetricasConta } from '@/lib/meta-ads/client';
 
-async function obterTokenMeta(): Promise<string | null> {
-  if (process.env.META_ADS_ACCESS_TOKEN) {
-    return process.env.META_ADS_ACCESS_TOKEN;
-  }
-  const { data } = await serviceSupabase
-    .from('instagram_accounts')
-    .select('access_token')
-    .not('access_token', 'is', null)
-    .order('updated_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  return data?.access_token || null;
-}
+const PERIODOS = new Set(['today', 'yesterday', 'last_7d', 'last_14d', 'last_30d', 'this_month', 'last_month', 'this_quarter', 'last_quarter', 'this_year', 'last_year', 'maximum']);
 
 export async function GET(req: Request) {
-  const ctx = await getContextoAgencia();
-  if (!ctx.ok) return ctx.response;
-  const bloqueio = respostaSeMembroEscopado(ctx.ctx);
-  if (bloqueio) return bloqueio;
+  const auth = await getContextoAgencia();
+  if (!auth.ok) return auth.response;
 
   const { searchParams } = new URL(req.url);
-  const adAccountId = searchParams.get('adAccountId');
+  const adAccountId = normalizarContaAnuncio(searchParams.get('adAccountId'));
   const datePreset = searchParams.get('datePreset') || 'this_month';
+  if (!adAccountId) return respostaErro('Parâmetro adAccountId é obrigatório e deve ser uma conta de anúncio válida.', 400);
+  if (!PERIODOS.has(datePreset)) return respostaErro('Período inválido.', 400);
 
-  if (!adAccountId) {
-    return NextResponse.json({ error: 'Parâmetro adAccountId é obrigatório.' }, { status: 400 });
-  }
+  const bloqueio = await verificarConta(auth.ctx, adAccountId);
+  if (bloqueio) return bloqueio;
 
-  const token = await obterTokenMeta();
-  if (!token) {
-    return NextResponse.json({ error: 'Nenhum token Meta ativo disponível.' }, { status: 401 });
-  }
+  const token = tokenMetaAds();
+  if (!token) return respostaErro('META_ADS_ACCESS_TOKEN não configurado no servidor.', 503);
 
   try {
-    const insights = await obterMetricasConta(
-      normalizarAdAccountId(adAccountId),
-      token,
-      datePreset
-    );
-    return NextResponse.json({ ok: true, insights });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || 'Erro ao buscar métricas de anúncios.' }, { status: 500 });
+    return NextResponse.json({ ok: true, insights: await obterMetricasConta(adAccountId, token, datePreset) });
+  } catch (err) {
+    console.error('[Meta Ads] Erro nas métricas:', err instanceof Error ? err.message : err);
+    return respostaErro('Erro ao buscar métricas de anúncios.', 500);
   }
 }
