@@ -14,6 +14,7 @@ import { isR2Configured, getPresignedUploadUrl, putR2Object } from '../r2';
 import { sanitizeFileName } from '../storage-upload';
 import type { ArquivoConteudo } from '../conteudo';
 import type { ContextoMcp } from './oauth';
+import { clientePermitido, exigirMasterOuSocio } from './escopo';
 
 type Args = Record<string, unknown>;
 
@@ -29,7 +30,7 @@ const EXPIRA_UPLOAD_S = 600;
 const MAX_REDIRECTS = 3;
 
 function exigirMaster(ctx: ContextoMcp) {
-  if (ctx.papel !== 'master') throw new ErroFerramenta('Só o master pode subir e anexar mídia.');
+  exigirMasterOuSocio(ctx, 'subir e anexar mídia');
 }
 function exigirR2() {
   if (!isR2Configured()) throw new ErroFerramenta('O armazenamento de mídia (R2) não está configurado neste ambiente.');
@@ -222,8 +223,8 @@ export const FERRAMENTAS_C13: Ferramenta[] = [
         throw new ErroFerramenta('Reels é um vídeo só. Carrossel pode misturar imagem e vídeo, mas precisa de ao menos uma imagem.');
       }
 
-      const { data: d } = await db.from('conteudo_items').select('id, titulo, status').eq('id', id).eq('agencia_id', ctx.agenciaId).maybeSingle();
-      if (!d) throw new ErroFerramenta('Demanda não encontrada nesta agência.');
+      const { data: d } = await db.from('conteudo_items').select('id, titulo, status, cliente_id').eq('id', id).eq('agencia_id', ctx.agenciaId).maybeSingle();
+      if (!d || !clientePermitido(ctx, d.cliente_id)) throw new ErroFerramenta('Demanda não encontrada nesta agência.');
       if (d.status === 'publicado') throw new ErroFerramenta('Essa demanda já foi publicada.');
 
       const { error } = await db.from('conteudo_items').update({ arquivos, atualizado_em: new Date().toISOString() }).eq('id', id);

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getContextoAgencia, respostaErro } from '@/lib/clientes-server';
+import { getContextoAgencia, respostaErro, respostaSeMembroEscopado } from '@/lib/clientes-server';
 import { supabase as db } from '@/lib/supabase';
 import { agruparEventosPorData, type EventoAuditoria } from '@/lib/auditoria';
 
@@ -7,6 +7,8 @@ export async function GET(req: Request) {
   const auth = await getContextoAgencia();
   if (!auth.ok) return auth.response;
   const { membro } = auth.ctx;
+  const bloqueio = respostaSeMembroEscopado(auth.ctx);
+  if (bloqueio) return bloqueio;
 
   const { searchParams } = new URL(req.url);
   const modulo = searchParams.get('modulo');

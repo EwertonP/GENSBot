@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getContextoAgencia } from '@/lib/clientes-server';
+import { getContextoAgencia, respostaSeMembroEscopado } from '@/lib/clientes-server';
 import { supabase as serviceSupabase } from '@/lib/supabase';
 import { normalizarAdAccountId, obterMetricasConta } from '@/lib/meta-ads/client';
 
@@ -21,6 +21,8 @@ async function obterTokenMeta(): Promise<string | null> {
 export async function GET(req: Request) {
   const ctx = await getContextoAgencia();
   if (!ctx.ok) return ctx.response;
+  const bloqueio = respostaSeMembroEscopado(ctx.ctx);
+  if (bloqueio) return bloqueio;
 
   const { searchParams } = new URL(req.url);
   const adAccountId = searchParams.get('adAccountId');

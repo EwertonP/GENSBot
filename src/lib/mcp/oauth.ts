@@ -81,6 +81,10 @@ export interface ContextoMcp {
   membroId: string;
   agenciaId: string;
   papel: 'master' | 'membro';
+  /** Sócio: colaborador com permissão de publicar/agendar nos clientes liberados. */
+  socio?: boolean;
+  /** Clientes liberados (membro_clientes). Ignorado para master. */
+  clientesIds?: string[];
   nome: string;
   /** Origem pública do app na requisição atual (para montar links). */
   origem?: string;
@@ -126,7 +130,7 @@ export async function validarAccessToken(authorization: string | null): Promise<
 
   const { data: membro } = await serviceSupabase
     .from('membros')
-    .select('id, agencia_id, papel, ativo, nome')
+    .select('id, agencia_id, papel, ativo, nome, socio')
     .eq('id', token.membro_id)
     .maybeSingle();
 
@@ -135,12 +139,26 @@ export async function validarAccessToken(authorization: string | null): Promise<
   // Último uso é informativo; não segura a resposta.
   void serviceSupabase.from('oauth_tokens').update({ ultimo_uso_em: new Date().toISOString() }).eq('id', token.id);
 
+  // Falha fechada: se a consulta falhar, a lista fica vazia.
+  let clientesIds: string[] = [];
+  if (membro.papel !== 'master') {
+    const { data: vinculos, error } = await serviceSupabase
+      .from('membro_clientes')
+      .select('cliente_id')
+      .eq('membro_id', membro.id)
+      .eq('agencia_id', membro.agencia_id);
+    if (error) console.error('mcp escopo:', error.message);
+    clientesIds = (vinculos ?? []).map((v) => v.cliente_id as string);
+  }
+
   return {
     tokenId: token.id,
     clientId: token.client_id,
     membroId: membro.id,
     agenciaId: membro.agencia_id,
     papel: membro.papel === 'master' ? 'master' : 'membro',
+    socio: membro.papel !== 'master' && membro.socio === true,
+    clientesIds,
     nome: membro.nome,
   };
 }

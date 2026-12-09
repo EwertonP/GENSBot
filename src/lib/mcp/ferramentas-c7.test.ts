@@ -100,7 +100,7 @@ describe('criar_link_utm', () => {
 
   it('membro não pode criar link numa conta que não é dele', async () => {
     seed();
-    await expect(criar.executar({ conta: 'edusaude', base_url: 'https://exemplo.com' }, ctxMembro)).rejects.toThrow(/contas que conectou/);
+    await expect(criar.executar({ conta: 'edusaude', base_url: 'https://exemplo.com' }, ctxMembro)).rejects.toThrow(/contas que conectou|não está conectada/);
   });
 
   it('liga o link a uma automação da mesma conta', async () => {

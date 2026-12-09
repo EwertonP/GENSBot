@@ -10,6 +10,7 @@
  */
 import { supabase as db } from '../supabase';
 import type { ContextoMcp } from './oauth';
+import { clientesPermitidos } from './escopo';
 import { ErroFerramenta, type Ferramenta } from './ferramentas';
 import { buildFlowFromAdvancedForm, decompileFlow, type QualificationStep } from '../flow-engine/wizardCompiler';
 import { defaultCaptureLeadConfig } from '../flow-engine/captureLeadDefaults';
@@ -50,7 +51,18 @@ export async function contasDaAgencia(ctx: ContextoMcp) {
     .from('instagram_accounts')
     .select('id, user_id, instagram_user_id, instagram_username')
     .in('user_id', membros);
-  return data || [];
+  const contas = data || [];
+  const liberados = clientesPermitidos(ctx);
+  if (liberados === null) return contas;
+  // Quem não é master só enxerga as contas dos clientes liberados.
+  if (liberados.length === 0) return [];
+  const { data: clientes } = await db
+    .from('clientes')
+    .select('instagram_account_id')
+    .eq('agencia_id', ctx.agenciaId)
+    .in('id', liberados);
+  const permitidas = new Set((clientes || []).map((c) => c.instagram_account_id).filter(Boolean));
+  return contas.filter((c) => permitidas.has(c.id));
 }
 
 export async function resolverConta(ctx: ContextoMcp, conta: string) {

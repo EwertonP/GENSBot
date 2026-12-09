@@ -13,6 +13,7 @@ import { erroLimiteColaboradores, type PublishMediaType } from '../instagram-pub
 import { criarPublicacao } from '../publicacao';
 import type { PublishAutomationConfig } from '../publish-automation';
 import type { ContextoMcp } from './oauth';
+import { clientePermitido, exigirMasterOuSocio } from './escopo';
 
 type Args = Record<string, unknown>;
 
@@ -21,7 +22,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const COM_FUSO = /(Z|[+-]\d{2}:?\d{2})$/i;
 
 function exigirMaster(ctx: ContextoMcp) {
-  if (ctx.papel !== 'master') throw new ErroFerramenta('Só o master publica e agenda.');
+  exigirMasterOuSocio(ctx, 'publicar e agendar');
 }
 
 export function dataComFuso(v: unknown, campo: string): string {
@@ -65,7 +66,7 @@ export async function verificarConta(ctx: ContextoMcp, args: Args, demandaClient
 async function demandaDaAgencia(ctx: ContextoMcp, id: string) {
   if (!UUID_RE.test(id)) throw new ErroFerramenta('"demanda_id" precisa ser um id (uuid) válido.');
   const { data } = await db.from('conteudo_items').select('id, titulo, status, cliente_id, legenda, arquivos, scheduled_post_id').eq('id', id).eq('agencia_id', ctx.agenciaId).maybeSingle();
-  if (!data) throw new ErroFerramenta('Demanda não encontrada nesta agência.');
+  if (!data || !clientePermitido(ctx, data.cliente_id)) throw new ErroFerramenta('Demanda não encontrada nesta agência.');
   if (data.status === 'publicado') throw new ErroFerramenta('Essa demanda já foi publicada.');
   return data;
 }

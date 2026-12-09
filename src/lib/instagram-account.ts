@@ -40,6 +40,31 @@ export async function getUserIdsInSameAgency(userId: string): Promise<string[]> 
 }
 
 /**
+ * Quais contas (instagram_user_id) o usuário pode operar. null = todas (master e
+ * portal do cliente, que já têm as próprias travas). Colaborador/sócio: só as
+ * contas dos clientes liberados em membro_clientes. Falha fechada.
+ */
+export async function contasPermitidasDoUsuario(userId: string): Promise<Set<string> | null> {
+  const { data: membro } = await supabase.from('membros').select('papel, agencia_id').eq('id', userId).maybeSingle();
+  if (!membro) return null; // usuário fora de agência: comportamento legado
+  if (membro.papel !== 'membro') return null;
+  const { data: vinculos, error } = await supabase
+    .from('membro_clientes')
+    .select('cliente_id')
+    .eq('membro_id', userId)
+    .eq('agencia_id', membro.agencia_id);
+  if (error || !vinculos?.length) return new Set();
+  const { data: clientes } = await supabase
+    .from('clientes')
+    .select('instagram_account_id')
+    .in('id', vinculos.map((v) => v.cliente_id));
+  const accountIds = (clientes ?? []).map((c) => c.instagram_account_id).filter((id): id is string => Boolean(id));
+  if (accountIds.length === 0) return new Set();
+  const { data: contas } = await supabase.from('instagram_accounts').select('instagram_user_id').in('id', accountIds);
+  return new Set((contas ?? []).map((c) => c.instagram_user_id as string));
+}
+
+/**
  * Busca a conta do Instagram dona de um determinado instagram_user_id (usado
  * pelo webhook e pelo worker de fila).
  */
@@ -60,6 +85,8 @@ export async function getInstagramAccountByInstagramUserId(instagramUserId: stri
 export async function getAccountForUserOrAgency(userId: string, instagramUserId: string): Promise<InstagramAccount | null> {
   const account = await getInstagramAccountByInstagramUserId(instagramUserId);
   if (!account) return null;
+  const permitidas = await contasPermitidasDoUsuario(userId);
+  if (permitidas && !permitidas.has(account.instagram_user_id)) return null;
   if (account.user_id === userId) return account;
   const agencyUserIds = await getUserIdsInSameAgency(userId);
   if (agencyUserIds.includes(account.user_id)) return account;
@@ -80,6 +107,9 @@ export async function listInstagramAccountsForUser(userId: string) {
     .in('user_id', agencyUserIds.length > 0 ? agencyUserIds : [userId])
     .order('created_at', { ascending: false });
 
+  const permitidas = await contasPermitidasDoUsuario(userId);
+  if (permitidas) return (data ?? []).filter((c) => permitidas.has(c.instagram_user_id));
+
   if (error || !data || data.length === 0) {
     // Fallback: se não encontrar por ID de membro, retorna todas as contas cadastradas do sistema
     const { data: fallback } = await supabase
@@ -97,6 +127,23 @@ export async function listInstagramAccountsForUser(userId: string) {
  * conta conectada mais recentemente.
  */
 export async function getActiveInstagramAccountForUser(userId: string, instagramUserId?: string | null) {
+  const permitidas = await contasPermitidasDoUsuario(userId);
+  if (permitidas) {
+    // Colaborador/sócio: nunca cai nos fallbacks abaixo, que devolvem conta de qualquer cliente.
+    const alvo = instagramUserId && instagramUserId !== 'all' ? instagramUserId : null;
+    if (alvo && !permitidas.has(alvo)) return null;
+    const ids = alvo ? [alvo] : [...permitidas];
+    if (ids.length === 0) return null;
+    const { data: conta } = await supabase
+      .from('instagram_accounts')
+      .select('*')
+      .in('instagram_user_id', ids)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle<InstagramAccount>();
+    return conta;
+  }
+
   const agencyUserIds = await getUserIdsInSameAgency(userId);
 
   let query = supabase

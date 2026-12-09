@@ -7,6 +7,7 @@
  */
 import { supabase as db } from '../supabase';
 import type { ContextoMcp } from './oauth';
+import { clientePermitido, exigirCliente, restringirAosClientes } from './escopo';
 import { ehResponsavel, gerarLinkWhatsAppAprovacao, gerarMensagemAprovacao } from '../conteudo';
 import { ErroFerramenta, type Ferramenta } from './ferramentas';
 
@@ -148,8 +149,9 @@ export const FERRAMENTAS_C2: Ferramenta[] = [
         .select('id, titulo, tipo, cliente_id, token_aprovacao, historico_atividades, atualizado_em, responsavel_id, co_responsaveis_ids, editor_id, cliente:clientes(nome)')
         .eq('agencia_id', ctx.agenciaId)
         .eq('status', 'revisao_cliente');
+      q = restringirAosClientes(q, ctx);
       if (clienteId) q = q.eq('cliente_id', clienteId);
-      if (ctx.papel !== 'master') q = q.or(`responsavel_id.eq.${ctx.membroId},co_responsaveis_ids.cs.{${ctx.membroId}},editor_id.eq.${ctx.membroId}`);
+      if (ctx.papel !== 'master' && !ctx.socio) q = q.or(`responsavel_id.eq.${ctx.membroId},co_responsaveis_ids.cs.{${ctx.membroId}},editor_id.eq.${ctx.membroId}`);
       const { data, error } = await q;
       if (error) throw new Error(error.message);
 
@@ -190,8 +192,8 @@ export const FERRAMENTAS_C2: Ferramenta[] = [
         .eq('id', id)
         .eq('agencia_id', ctx.agenciaId)
         .maybeSingle();
-      if (!d) throw new ErroFerramenta('Demanda não encontrada nesta agência.');
-      if (ctx.papel !== 'master' && !ehResponsavel(d, ctx.membroId) && d.editor_id !== ctx.membroId) {
+      if (!d || !clientePermitido(ctx, d.cliente_id)) throw new ErroFerramenta('Demanda não encontrada nesta agência.');
+      if (ctx.papel !== 'master' && !ctx.socio && !ehResponsavel(d, ctx.membroId) && d.editor_id !== ctx.membroId) {
         throw new ErroFerramenta('Você só pode preparar aprovação das suas demandas.');
       }
       const nomeCliente = (d.cliente as unknown as { nome: string } | null)?.nome || 'Cliente';
@@ -300,6 +302,7 @@ export const FERRAMENTAS_C2: Ferramenta[] = [
       const clienteId = idArg(args, 'cliente_id', false);
       let cor = '#d8ff3c';
       if (clienteId) {
+        exigirCliente(ctx, clienteId);
         const { data: c } = await db.from('clientes').select('cor').eq('id', clienteId).eq('agencia_id', ctx.agenciaId).maybeSingle();
         if (!c) throw new ErroFerramenta('Cliente não encontrado nesta agência.');
         if (c.cor) cor = c.cor;

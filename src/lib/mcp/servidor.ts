@@ -94,6 +94,13 @@ async function chamarFerramenta(params: Record<string, unknown> | undefined, ctx
   const args = (params?.arguments && typeof params.arguments === 'object' ? params.arguments : {}) as Record<string, unknown>;
   const ferramenta = FERRAMENTAS.find((f) => f.name === nome);
   if (!ferramenta) return null;
+  // CRM é da agência inteira (a tela também bloqueia quem não é master).
+  if (nome.startsWith('crm_') && ctx.papel !== 'master') {
+    return {
+      content: [{ type: 'text', text: 'O CRM é restrito à administração da agência.' }],
+      isError: true,
+    };
+  }
 
   try {
     const resultado = await ferramenta.executar(args, ctx);

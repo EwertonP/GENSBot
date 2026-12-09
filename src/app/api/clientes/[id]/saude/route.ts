@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getContextoAgencia, respostaErro } from '@/lib/clientes-server';
+import { getContextoAgencia, respostaErro, escopoClientes, podeAcessarCliente } from '@/lib/clientes-server';
 import { obterDiagnosticoSaudeCliente } from '@/lib/cliente-saude-server';
 import { supabase as db } from '@/lib/supabase';
 
@@ -11,6 +11,7 @@ export async function GET(
   if (!auth.ok) return auth.response;
   const { membro } = auth.ctx;
   const { id } = await params;
+  if (!podeAcessarCliente(await escopoClientes(auth.ctx), id)) return respostaErro('Cliente não encontrado.', 404);
 
   try {
     const { data: cliente } = await db

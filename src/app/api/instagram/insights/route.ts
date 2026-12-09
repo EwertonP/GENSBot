@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAuthUser, unauthorizedResponse } from '@/lib/auth-api';
-import { listInstagramAccountsForUser, getInstagramAccountByInstagramUserId, getUserIdsInSameAgency } from '@/lib/instagram-account';
+import { listInstagramAccountsForUser, getInstagramAccountByInstagramUserId, contasPermitidasDoUsuario, getUserIdsInSameAgency } from '@/lib/instagram-account';
 import { supabase } from '@/lib/supabase';
 import { ALLOWED_PERIODS, fetchAccountMetrics, type Period } from '@/lib/instagram-insights';
 
@@ -30,7 +30,8 @@ export async function GET(req: Request) {
       targets = withTokens || [];
     } else {
       const account = await getInstagramAccountByInstagramUserId(accountParam);
-      if (account && userIds.includes(account.user_id)) {
+      const permitidas = await contasPermitidasDoUsuario(user.id);
+      if (account && userIds.includes(account.user_id) && (!permitidas || permitidas.has(account.instagram_user_id))) {
         targets = [{ instagram_user_id: account.instagram_user_id, access_token: account.access_token }];
       }
     }

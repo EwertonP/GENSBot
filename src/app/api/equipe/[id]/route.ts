@@ -22,6 +22,7 @@ export async function PATCH(req: Request, { params }: Params) {
       'nome',
       'cargo',
       'papel',
+      'socio',
       'ativo',
       'foto_url',
       'setor',
@@ -39,8 +40,14 @@ export async function PATCH(req: Request, { params }: Params) {
     for (const key of permitidos) {
       if (key in body) {
         // Se não for master, não pode alterar papel ou status ativo
-        if ((key === 'papel' || key === 'ativo') && membro.papel !== 'master') {
+        if ((key === 'papel' || key === 'ativo' || key === 'socio') && membro.papel !== 'master') {
           continue;
+        }
+        // Só existe um master (o fundador): ninguém vira master por aqui, e o master não se rebaixa.
+        if (key === 'papel' && (body[key] !== 'membro' || id === membro.id)) continue;
+        if (key === 'socio') {
+          if (typeof body[key] !== 'boolean') return respostaErro('"socio" precisa ser verdadeiro ou falso.', 400);
+          if (id === membro.id) continue;
         }
         updates[key] = body[key];
       }

@@ -8,6 +8,7 @@ import { supabase as db } from '../supabase';
 import { arquivarEntregas } from '../entregas-arquivadas-server';
 import { ignorarPaginasNotion } from '../notion-ignoradas';
 import type { ContextoMcp } from './oauth';
+import { clientePermitido, exigirCliente, restringirAosClientes } from './escopo';
 import type { StatusConteudo } from '../conteudo';
 import { ehResponsavel, normalizarCoResponsaveis } from '../conteudo';
 import {
@@ -97,6 +98,7 @@ export async function membroDaAgencia(ctx: ContextoMcp, id: string | null, campo
   if (!m) throw new ErroFerramenta(`"${campo}" não é um membro ativo da agência. Use listar_membros.`);
 }
 async function clienteDaAgencia(ctx: ContextoMcp, id: string) {
+  exigirCliente(ctx, id, 'Cliente não encontrado nesta agência. Use listar_clientes.');
   const { data: c } = await db.from('clientes').select('id, nome').eq('id', id).eq('agencia_id', ctx.agenciaId).maybeSingle();
   if (!c) throw new ErroFerramenta('Cliente não encontrado nesta agência. Use listar_clientes.');
   return c;
@@ -104,12 +106,13 @@ async function clienteDaAgencia(ctx: ContextoMcp, id: string) {
 async function demandaAcessivel(ctx: ContextoMcp, id: string) {
   const { data: d } = await db
     .from('conteudo_items')
-    .select('id, status, responsavel_id, co_responsaveis_ids, editor_id, historico_atividades, notion_page_id, titulo')
+    .select('id, status, cliente_id, responsavel_id, co_responsaveis_ids, editor_id, historico_atividades, notion_page_id, titulo')
     .eq('id', id)
     .eq('agencia_id', ctx.agenciaId)
     .maybeSingle();
-  if (!d) throw new ErroFerramenta('Demanda não encontrada nesta agência.');
-  if (ctx.papel !== 'master' && !ehResponsavel(d, ctx.membroId) && d.editor_id !== ctx.membroId) {
+  if (!d || !clientePermitido(ctx, d.cliente_id)) throw new ErroFerramenta('Demanda não encontrada nesta agência.');
+  // Sócio tem acesso total aos clientes liberados; colaborador só às demandas em que atua.
+  if (ctx.papel !== 'master' && !ctx.socio && !ehResponsavel(d, ctx.membroId) && d.editor_id !== ctx.membroId) {
     throw new ErroFerramenta('Você só pode mexer em demandas em que é responsável ou editor(a).');
   }
   return d;
@@ -164,10 +167,15 @@ export const FERRAMENTAS: Ferramenta[] = [
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     somenteLeitura: true,
     async executar(_args, ctx) {
-      let dq = db.from('conteudo_items').select('status, prazo, data_programada').eq('agencia_id', ctx.agenciaId).neq('status', 'publicado');
+      // Tipo frouxo de propósito: encadear filtros opcionais no builder tipado estoura o TS (TS2589).
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let dq: any = restringirAosClientes(
+        db.from('conteudo_items').select('status, prazo, data_programada').eq('agencia_id', ctx.agenciaId).neq('status', 'publicado'),
+        ctx
+      );
       let tq = db.from('tarefas').select('status, prazo, responsavel_id').eq('agencia_id', ctx.agenciaId).neq('status', 'concluido');
       if (ctx.papel !== 'master') {
-        dq = dq.or(`responsavel_id.eq.${ctx.membroId},co_responsaveis_ids.cs.{${ctx.membroId}},editor_id.eq.${ctx.membroId}`);
+        if (!ctx.socio) dq = dq.or(`responsavel_id.eq.${ctx.membroId},co_responsaveis_ids.cs.{${ctx.membroId}},editor_id.eq.${ctx.membroId}`);
         tq = tq.eq('responsavel_id', ctx.membroId);
       }
       const [{ data: demandas }, { data: tarefas }] = await Promise.all([dq, tq]);
@@ -214,6 +222,7 @@ export const FERRAMENTAS: Ferramenta[] = [
         .select('id, nome, nicho, etapa, ativo, posts_mes, reels_mes, responsavel_fixo_id')
         .eq('agencia_id', ctx.agenciaId)
         .order('nome');
+      q = restringirAosClientes(q, ctx, 'id');
       if (args.incluir_inativos !== true) q = q.eq('ativo', true);
       const { data: clientes, error } = await q;
       if (error) throw new Error(error.message);
@@ -234,6 +243,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     somenteLeitura: true,
     async executar(args, ctx) {
       const id = uuid(args, 'cliente_id', true)!;
+      exigirCliente(ctx, id);
       const { data: cliente } = await db
         .from('clientes')
         .select('id, nome, nicho, etapa, ativo, briefing, observacoes, concorrentes, posts_mes, reels_mes, dia_revisao, contrato_inicio, responsavel_fixo_id')
@@ -251,6 +261,8 @@ export const FERRAMENTAS: Ferramenta[] = [
           .order('mes_referencia', { ascending: false })
           .limit(40),
       ]);
+      // Contrato é financeiro: só master.
+      if (ctx.papel !== 'master') delete (cliente as Record<string, unknown>).contrato_inicio;
       return { cliente, contatos, ultimas_demandas: ultimas };
     },
   },
@@ -302,12 +314,14 @@ export const FERRAMENTAS: Ferramenta[] = [
         .order('mes_referencia', { ascending: false })
         .order('ordem')
         .limit(limite);
+      q = restringirAosClientes(q, ctx);
       if (clienteId) q = q.eq('cliente_id', clienteId);
       if (mes) q = q.eq('mes_referencia', mesParaData(mes));
       if (etapa) q = q.eq('status', etapa);
       else if (args.incluir_publicadas !== true) q = q.neq('status', 'publicado');
-      if (ctx.papel !== 'master') q = q.or(`responsavel_id.eq.${ctx.membroId},co_responsaveis_ids.cs.{${ctx.membroId}},editor_id.eq.${ctx.membroId}`);
-      else if (responsavelId) q = q.or(`responsavel_id.eq.${responsavelId},co_responsaveis_ids.cs.{${responsavelId}},editor_id.eq.${responsavelId}`);
+      if (ctx.papel !== 'master') {
+        if (!ctx.socio) q = q.or(`responsavel_id.eq.${ctx.membroId},co_responsaveis_ids.cs.{${ctx.membroId}},editor_id.eq.${ctx.membroId}`);
+      } else if (responsavelId) q = q.or(`responsavel_id.eq.${responsavelId},co_responsaveis_ids.cs.{${responsavelId}},editor_id.eq.${responsavelId}`);
       const { data: demandas, error } = await q;
       if (error) throw new Error(error.message);
       return { total: demandas?.length || 0, demandas };
