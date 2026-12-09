@@ -8,14 +8,22 @@
 --    fundador (lista abaixo, a ser preenchida antes de aplicar).
 -- 3. Índice único: só pode existir um master por agência.
 --
--- ANTES DE APLICAR: preencher v_exclusivos com os nomes dos clientes só do fundador.
+-- Exclusivos do fundador definidos pelo Ewerton em 09/12/2026 (v_exclusivos).
 
 alter table public.membros add column if not exists socio boolean not null default false;
 
 do $$
 declare
   -- clientes que só o fundador enxerga (nome exato em public.clientes)
-  v_exclusivos text[] := array[]::text[];
+  v_exclusivos text[] := array[
+    '@laisleal.dermato',      -- Dra. Laís Leal
+    '@thaisrcarlosdiniz',     -- Thais Carlos Diniz
+    'DIAGNO Radiologia',      -- Diagno
+    'Lab Santa Sophia',
+    '@hdiasantamaria',        -- HDIA (cadastro ativo)
+    'HDIA Santa Maria',       -- HDIA (cadastro inativo)
+    '@terradeoportunidade'    -- Terra de Oportunidade
+  ];
   v_fundador uuid;
 begin
   select id into v_fundador from public.membros
