@@ -9,6 +9,7 @@ export interface MembroEquipe {
   nome: string;
   email: string;
   papel: 'master' | 'membro';
+  socio?: boolean;
   ativo: boolean;
   cargo: string | null;
   setor?: string | null;
@@ -125,7 +126,7 @@ export async function POST(req: Request) {
     const {
       nome,
       email,
-      papel = 'membro',
+      socio,
       cargo,
       setor,
       modulos_permitidos,
@@ -140,6 +141,9 @@ export async function POST(req: Request) {
     }
 
     const emailLimpo = email.trim().toLowerCase();
+    // Só existe um master (o fundador): convite nunca cria master nem sobrescreve um existente.
+    const { data: jaExiste } = await serviceSupabase.from('membros').select('papel').eq('email', emailLimpo).maybeSingle();
+    if (jaExiste?.papel === 'master') return respostaErro('Esse e-mail é do administrador da agência.', 400);
     const senhaFinal = password?.trim() || `Gens@${Math.random().toString(36).substring(2, 8).toUpperCase()}!`;
 
     // 1. Cria usuário no Supabase Auth usando a service role
@@ -175,7 +179,8 @@ export async function POST(req: Request) {
         agencia_id: membro.agencia_id,
         nome: nome.trim(),
         email: emailLimpo,
-        papel: papel === 'master' ? 'master' : 'membro',
+        papel: 'membro',
+        socio: socio === true,
         cargo: cargo?.trim() || null,
         setor: setor?.trim() || null,
         modulos_permitidos: Array.isArray(modulos_permitidos) ? modulos_permitidos : null,
@@ -190,7 +195,7 @@ export async function POST(req: Request) {
       return traduzirErroBanco(membroError, 'POST /api/equipe upsert membro');
     }
 
-    if (Array.isArray(clientes_ids) && papel !== 'master') {
+    if (Array.isArray(clientes_ids)) {
       const vinculos = await salvarVinculosClientes(auth.ctx, membroCriado.id, clientes_ids);
       if (!vinculos.ok) return vinculos.response;
     }

@@ -7,9 +7,9 @@ export async function contextoDocumentos(): Promise<
 > {
   const auth = await getContextoAgencia();
   if (!auth.ok) return auth;
-  // Membros e master podem operar documentos (comercial)
-  if (auth.ctx.membro.papel === 'cliente') {
-    return { ok: false, response: respostaErro('Acesso restrito à equipe da agência.', 403) };
+  // Contratos e propostas trazem valores e dados jurídicos de todos os clientes: só o master.
+  if (auth.ctx.membro.papel !== 'master') {
+    return { ok: false, response: respostaErro('Contratos e propostas são restritos à administração da agência.', 403) };
   }
   return auth;
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getContextoAgencia } from '@/lib/clientes-server';
+import { getContextoAgencia, respostaSeMembroEscopado } from '@/lib/clientes-server';
 import { supabase as serviceSupabase } from '@/lib/supabase';
 import { listarContasAnuncios } from '@/lib/meta-ads/client';
 import { MetaAdAccount } from '@/lib/meta-ads/types';
@@ -7,6 +7,8 @@ import { MetaAdAccount } from '@/lib/meta-ads/types';
 export async function GET() {
   const ctx = await getContextoAgencia();
   if (!ctx.ok) return ctx.response;
+  const bloqueio = respostaSeMembroEscopado(ctx.ctx);
+  if (bloqueio) return bloqueio;
 
   try {
     const contasEncontradas = new Map<string, MetaAdAccount & { tokenFonteId: string }>();

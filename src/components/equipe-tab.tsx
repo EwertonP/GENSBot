@@ -30,6 +30,7 @@ import { IconButton } from '@/components/ui/icon-button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { AcessosPorCliente } from '@/components/equipe/acessos-por-cliente';
 import { Select } from '@/components/ui/select';
 import { Sheet } from '@/components/ui/sheet';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -46,6 +47,7 @@ export interface MembroEquipe {
   nome: string;
   email: string;
   papel: 'master' | 'membro';
+  socio?: boolean;
   ativo: boolean;
   cargo: string | null;
   setor?: string | null;
@@ -138,7 +140,8 @@ export default function EquipeTab({ showToast }: EquipeTabProps) {
   const [formDataNascimento, setFormDataNascimento] = useState('');
   const [formDataInicio, setFormDataInicio] = useState('');
   const [formFotoUrl, setFormFotoUrl] = useState('');
-  const [formPapel, setFormPapel] = useState<'master' | 'membro'>('master');
+  const [formPapel, setFormPapel] = useState<'master' | 'membro'>('membro');
+  const [formSocio, setFormSocio] = useState(false);
   const [formPassword, setFormPassword] = useState('');
   const [clientesAgencia, setClientesAgencia] = useState<ClienteOpcao[]>([]);
   const [formClientesIds, setFormClientesIds] = useState<string[]>([]);
@@ -180,7 +183,8 @@ export default function EquipeTab({ showToast }: EquipeTabProps) {
     setFormDataNascimento('');
     setFormDataInicio(new Date().toISOString().slice(0, 10));
     setFormFotoUrl('');
-    setFormPapel('master');
+    setFormPapel('membro');
+    setFormSocio(false);
     setFormPassword('');
     setFormClientesIds([]);
     setSenhaGeradaMsg(null);
@@ -198,6 +202,7 @@ export default function EquipeTab({ showToast }: EquipeTabProps) {
     setFormDataInicio(m.data_inicio ? m.data_inicio.slice(0, 10) : '');
     setFormFotoUrl(m.foto_url || '');
     setFormPapel(m.papel);
+    setFormSocio(m.socio === true);
     setFormPassword('');
     setFormClientesIds(m.clientes_ids ?? []);
     setSenhaGeradaMsg(null);
@@ -242,7 +247,7 @@ export default function EquipeTab({ showToast }: EquipeTabProps) {
             modulos_permitidos: formPapel === 'membro' ? formModulosPermitidos : null,
             data_nascimento: formDataNascimento || null,
             data_inicio: formDataInicio || null,
-            papel: formPapel,
+            ...(formPapel === 'membro' && { socio: formSocio }),
             foto_url: formFotoUrl.trim() || null,
             // Master não precisa de lista: enxerga todos os clientes.
             ...(formPapel === 'membro' && { clientes_ids: formClientesIds }),
@@ -269,7 +274,7 @@ export default function EquipeTab({ showToast }: EquipeTabProps) {
             modulos_permitidos: formPapel === 'membro' ? formModulosPermitidos : null,
             data_nascimento: formDataNascimento || null,
             data_inicio: formDataInicio || null,
-            papel: formPapel,
+            socio: formSocio,
             password: formPassword.trim() || undefined,
             foto_url: formFotoUrl.trim() || null,
             ...(formPapel === 'membro' && { clientes_ids: formClientesIds }),
@@ -522,7 +527,7 @@ export default function EquipeTab({ showToast }: EquipeTabProps) {
                     variant={isMaster ? 'brand' : 'muted'}
                     className="text-[11px] font-bold flex-shrink-0"
                   >
-                    {isMaster ? 'Sócio Master' : 'Colaborador'}
+                    {isMaster ? 'Master (fundador)' : membro.socio ? 'Sócio' : 'Colaborador'}
                   </Badge>
                 </div>
 
@@ -556,7 +561,7 @@ export default function EquipeTab({ showToast }: EquipeTabProps) {
                         </span>
                       ) : (
                         <span className="flex items-center gap-1 font-medium">
-                          <Lock className="w-3 h-3" /> {membro.modulos_permitidos?.length || 6} módulos
+                          <Lock className="w-3 h-3" /> {membro.clientes_ids?.length ?? 0} clientes liberados
                         </span>
                       )}
                     </span>
@@ -621,6 +626,7 @@ export default function EquipeTab({ showToast }: EquipeTabProps) {
           })}
         </div>
       )}
+      {membros.length > 0 && <AcessosPorCliente membros={membros} clientes={clientesAgencia} />}
         </>
       )}
 
@@ -857,13 +863,14 @@ export default function EquipeTab({ showToast }: EquipeTabProps) {
 
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-semibold text-foreground">Papel na Agência</label>
-                <Select
-                  value={formPapel}
-                  onChange={(e) => setFormPapel(e.target.value as 'master' | 'membro')}
-                >
-                  <option value="master">Sócio Master (Acesso total e aprovação de equipe)</option>
-                  <option value="membro">Colaborador (Visualização de clientes e execução de demandas)</option>
-                </Select>
+                {formPapel === 'master' ? (
+                  <p className="text-xs text-muted-foreground">Master (fundador): acesso total. Só existe um.</p>
+                ) : (
+                  <Select value={formSocio ? 'socio' : 'colaborador'} onChange={(e) => setFormSocio(e.target.value === 'socio')}>
+                    <option value="socio">Sócio (acesso total aos clientes liberados, inclusive publicar e agendar)</option>
+                    <option value="colaborador">Colaborador (execução de demandas dos clientes liberados)</option>
+                  </Select>
+                )}
               </div>
 
               {!membroEditando && (
