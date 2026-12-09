@@ -21,34 +21,68 @@ import { MetaAdAccount, MetaAdInsights, MetaCampaign } from '@/lib/meta-ads/type
 interface PainelAnunciosProps {
   adAccountId?: string | null;
   clienteNome?: string | null;
+  /** Cliente da ficha: só as contas de anúncio dele aparecem. */
+  clienteId?: string | null;
 }
 
-export function PainelAnuncios({ adAccountId: initialAdAccountId, clienteNome }: PainelAnunciosProps) {
-  const [contas, setContas] = useState<MetaAdAccount[]>([]);
+type ContaDoCliente = MetaAdAccount & { clienteId?: string | null };
+
+export function PainelAnuncios({ adAccountId: initialAdAccountId, clienteNome, clienteId }: PainelAnunciosProps) {
+  const [contas, setContas] = useState<ContaDoCliente[]>([]);
+  const [disponiveis, setDisponiveis] = useState<ContaDoCliente[]>([]);
+  const [podeVincular, setPodeVincular] = useState(false);
+  const [carregouContas, setCarregouContas] = useState(false);
+  const [vincularId, setVincularId] = useState('');
+  const [vinculando, setVinculando] = useState(false);
   const [contaSelecionada, setContaSelecionada] = useState<string>(initialAdAccountId || '');
   const [campanhas, setCampanhas] = useState<MetaCampaign[]>([]);
   const [insights, setInsights] = useState<MetaAdInsights | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [atualizandoCampanhaId, setAtualizandoCampanhaId] = useState<string | null>(null);
 
-  // 1. Carrega contas disponíveis
-  useEffect(() => {
-    async function carregarContas() {
-      try {
-        const res = await fetch('/api/meta-ads/accounts');
-        const data = await res.json();
-        if (data.ok && Array.isArray(data.accounts)) {
-          setContas(data.accounts);
-          if (!contaSelecionada && data.accounts.length > 0) {
-            setContaSelecionada(data.accounts[0].id);
-          }
-        }
-      } catch (err) {
-        console.error('Erro ao buscar contas:', err);
+  // 1. Carrega as contas do cliente (ou, sem cliente, as que o acesso da pessoa alcança)
+  async function carregarContas() {
+    try {
+      const res = await fetch(`/api/meta-ads/accounts${clienteId ? `?clienteId=${encodeURIComponent(clienteId)}` : ''}`);
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.accounts)) {
+        setContas(data.accounts);
+        setDisponiveis(Array.isArray(data.disponiveis) ? data.disponiveis : []);
+        setPodeVincular(Boolean(data.podeVincular));
+        setContaSelecionada((atual) => (data.accounts.some((c: MetaAdAccount) => c.id === atual) ? atual : data.accounts[0]?.id || ''));
       }
+    } catch (err) {
+      console.error('Erro ao buscar contas:', err);
+    } finally {
+      setCarregouContas(true);
     }
-    carregarContas();
-  }, []);
+  }
+
+  useEffect(() => {
+    void carregarContas();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clienteId]);
+
+  async function vincularConta(adAccountId: string | null, contaId: string) {
+    if (!clienteId) return;
+    setVinculando(true);
+    try {
+      const res = await fetch('/api/meta-ads/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adAccountId: contaId, clienteId: adAccountId === null ? null : clienteId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Não consegui salvar o vínculo.');
+      toast.success(adAccountId === null ? 'Conta desvinculada.' : 'Conta vinculada ao cliente.');
+      setVincularId('');
+      await carregarContas();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Não consegui salvar o vínculo.');
+    } finally {
+      setVinculando(false);
+    }
+  }
 
   // 2. Carrega campanhas e insights da conta selecionada
   useEffect(() => {
@@ -140,9 +174,46 @@ export function PainelAnuncios({ adAccountId: initialAdAccountId, clienteNome }:
                 </option>
               ))}
             </select>
+            {podeVincular && clienteId && contaSelecionada ? (
+              <Button type="button" variant="outline" className="text-xs" disabled={vinculando} onClick={() => vincularConta(null, contaSelecionada)}>
+                Desvincular
+              </Button>
+            ) : null}
           </div>
         )}
       </div>
+
+      {carregouContas && contas.length === 0 ? (
+        <div className="p-4 rounded-2xl border border-border space-y-3">
+          <p className="text-sm text-muted-foreground">
+            {clienteId ? 'Nenhuma conta de anúncio está vinculada a este cliente.' : 'Nenhuma conta de anúncio liberada para você.'}
+          </p>
+          {podeVincular && clienteId ? (
+            disponiveis.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={vincularId}
+                  onChange={(e) => setVincularId(e.target.value)}
+                  aria-label="Conta de anúncio para vincular"
+                  className="px-3 py-1.5 text-xs font-medium rounded-xl border border-border bg-background text-foreground"
+                >
+                  <option value="">Escolha a conta de anúncio…</option>
+                  {disponiveis.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} ({c.id})
+                    </option>
+                  ))}
+                </select>
+                <Button type="button" disabled={!vincularId || vinculando} onClick={() => vincularConta(clienteId, vincularId)}>
+                  Vincular a este cliente
+                </Button>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">Nenhuma conta de anúncio livre. Confira se o token de anúncios da agência enxerga a conta deste cliente.</p>
+            )
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Cartões de Indicadores Chave (Métricas do Mês) */}
       {insights && (

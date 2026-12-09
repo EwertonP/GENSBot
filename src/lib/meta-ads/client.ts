@@ -217,3 +217,18 @@ export async function alterarOrcamentoCampanha(
 
   return Boolean(data.success);
 }
+
+/**
+ * Descobre a conta de anúncio dona de uma campanha (para conferir o acesso antes de pausar ou mudar
+ * orçamento). O id da campanha tem de ser só dígitos: nada de montar o caminho da Graph API com texto livre.
+ */
+export async function obterContaDaCampanha(campaignId: string, accessToken: string): Promise<string> {
+  if (!/^\d{5,25}$/.test(campaignId)) throw new Error('Id de campanha inválido.');
+  const url = `${GRAPH_BASE}/${campaignId}?fields=account_id&access_token=${encodeURIComponent(accessToken)}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+  const data = await res.json();
+  if (!res.ok || data.error || !data.account_id) {
+    throw new Error(`Não consegui identificar a conta desta campanha: ${data?.error?.message || res.statusText}`);
+  }
+  return normalizarAdAccountId(String(data.account_id));
+}

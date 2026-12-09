@@ -1050,7 +1050,7 @@ export default function ClienteFicha({
       {/* Aba 4: Meta Ads & Tráfego */}
       {abaAtiva === 'anuncios' && (
         <div className="animate-in fade-in duration-150">
-          <PainelAnuncios clienteNome={cliente?.nome || nomeInicial} />
+          <PainelAnuncios clienteId={clienteId} clienteNome={cliente?.nome || nomeInicial} />
         </div>
       )}
 
