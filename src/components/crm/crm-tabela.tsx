@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Tip } from '@/components/ui/tooltip';
 import { formatarMoeda, calcularDiasSemContato, gerarLinkWhatsApp, calcularTierScore, formatarFollowupRelativo } from '@/lib/crm';
 import type { CrmEstagio, CrmNegocio } from '@/types/crm';
+import { baixarCsv, dataBR, gerarCsv, type ColunaCsv } from '@/lib/csv';
+import { formatPhone } from '@/lib/contact-format';
 import {
   MessageSquare,
   Download,
@@ -56,29 +58,29 @@ export default function CrmTabela({ negocios, estagios, onAbrirNegocio }: CrmTab
   };
 
   const exportarCsv = () => {
-    const colunas = ['Título', 'Contato', 'WhatsApp', 'Email', 'Empresa', 'Valor (R$)', 'Status', 'Estágio', 'Origem', 'Responsável', 'Criado Em'];
-    const linhas = negocios.map((n) => [
-      `"${(n.titulo || '').replace(/"/g, '""')}"`,
-      `"${(n.nome_contato || '').replace(/"/g, '""')}"`,
-      `"${(n.telefone || '').replace(/"/g, '""')}"`,
-      `"${(n.email || '').replace(/"/g, '""')}"`,
-      `"${(n.empresa || '').replace(/"/g, '""')}"`,
-      n.valor || 0,
-      n.status,
-      `"${(n.estagio?.nome || '').replace(/"/g, '""')}"`,
-      n.origem,
-      `"${(n.responsavel?.nome || '').replace(/"/g, '""')}"`,
-      new Date(n.criado_em).toLocaleDateString('pt-BR'),
-    ]);
-
-    const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [colunas.join(','), ...linhas.map((l) => l.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `crm_oportunidades_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const rotuloStatus: Record<string, string> = { aberto: 'Aberto', ganho: 'Ganho', perdido: 'Perdido' };
+    const colunas: ColunaCsv<CrmNegocio>[] = [
+      { titulo: 'Título', valor: (n) => n.titulo },
+      { titulo: 'Contato', valor: (n) => n.nome_contato },
+      { titulo: 'Empresa', valor: (n) => n.empresa },
+      { titulo: 'Cargo', valor: (n) => n.cargo },
+      { titulo: 'WhatsApp', valor: (n) => formatPhone(n.telefone) },
+      { titulo: 'E-mail', valor: (n) => n.email },
+      { titulo: 'Instagram', valor: (n) => (n.instagram_username ? `@${n.instagram_username.replace(/^@/, '')}` : '') },
+      { titulo: 'Cidade', valor: (n) => n.cidade },
+      { titulo: 'Nicho', valor: (n) => n.nicho },
+      { titulo: 'Origem', valor: (n) => n.origem },
+      { titulo: 'Status', valor: (n) => rotuloStatus[n.status] || n.status },
+      { titulo: 'Estágio', valor: (n) => n.estagio?.nome },
+      { titulo: 'Valor (R$)', valor: (n) => (Number(n.valor) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
+      { titulo: 'Score', valor: (n) => n.score_qualificacao },
+      { titulo: 'Tags', valor: (n) => (n.tags || []).join(', ') },
+      { titulo: 'Responsável', valor: (n) => n.responsavel?.nome },
+      { titulo: 'Próximo follow-up', valor: (n) => dataBR(n.data_proximo_followup) },
+      { titulo: 'Último contato', valor: (n) => dataBR(n.ultimo_contato_em) },
+      { titulo: 'Criado em', valor: (n) => dataBR(n.criado_em) },
+    ];
+    baixarCsv(`crm_oportunidades_${new Date().toISOString().slice(0, 10)}.csv`, gerarCsv(colunas, negociosOrdenados));
   };
 
   return (

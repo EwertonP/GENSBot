@@ -8,6 +8,7 @@ import { supabase as db } from '../supabase';
 import { ErroFerramenta, type Ferramenta } from './ferramentas';
 import { resolverConta } from './ferramentas-c3';
 import { respostasDe } from '../contact-format';
+import { csvDaAudiencia } from '../audiencia-csv';
 
 type Args = Record<string, unknown>;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -132,7 +133,7 @@ export const FERRAMENTAS_C4: Ferramenta[] = [
         total_paginas: Math.max(1, Math.ceil(total / porPagina)),
         colunas_de_respostas: campos,
       };
-      return formato === 'csv' ? { ...base, csv: paraCsv(linhas) } : { ...base, leads: linhas };
+      return formato === 'csv' ? { ...base, csv: csvDaAudiencia((data || []) as unknown as LinhaContato[]) } : { ...base, leads: linhas };
     },
   },
 ];
