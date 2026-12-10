@@ -42,20 +42,10 @@ describe('notificar', () => {
     expect(pushes.map((p) => p.userId).sort()).toEqual(['u1', 'u2']);
   });
 
-  it('tipo com push desligado por padrão só entra na central', async () => {
-    await notificar('u1', { tipo: 'lead_novo', titulo: 'Novo lead' });
-    expect(inseridas).toHaveLength(1);
-    expect(pushes).toHaveLength(0);
-  });
-
   it('preferência da pessoa vale mais que o padrão, nos dois sentidos', async () => {
     prefs = [{ user_id: 'u1', push: false }, { user_id: 'u2', push: true }];
     // post_falhou liga por padrão: u1 desligou, u2 mantém.
     await notificar(['u1', 'u2'], { tipo: 'post_falhou', titulo: 'x' });
-    expect(pushes.map((p) => p.userId)).toEqual(['u2']);
-    // lead_novo desliga por padrão: u2 ligou, u1 continua desligado.
-    pushes.length = 0;
-    await notificar(['u1', 'u2'], { tipo: 'lead_novo', titulo: 'x' });
     expect(pushes.map((p) => p.userId)).toEqual(['u2']);
   });
 
@@ -76,11 +66,12 @@ describe('notificar', () => {
     await notificar('u1', { tipo: 'post_falhou', titulo: 'T'.repeat(300), corpo: 'C'.repeat(900) });
     expect((inseridas[0].titulo as string).length).toBe(120);
     expect((inseridas[0].corpo as string).length).toBe(400);
-    expect(tipoValido('lead_novo')).toBe(true);
+    // Lead novo não notifica mais (centenas por dia): o tipo deixou de existir.
+    expect(tipoValido('lead_novo')).toBe(false);
     expect(tipoValido('cliente_sugeriu_texto')).toBe(true);
     expect(tipoValido('alerta_conta')).toBe(true);
     expect(tipoValido('x')).toBe(false);
-    expect(Object.keys(TIPOS_NOTIFICACAO)).toHaveLength(9);
+    expect(Object.keys(TIPOS_NOTIFICACAO)).toHaveLength(8);
   });
 
   it('leva imagem, botões, prioridade e agrupa pela chave pedida', async () => {
