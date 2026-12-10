@@ -15,7 +15,9 @@ import { Tip } from '@/components/ui/tooltip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { confirmDialog } from '@/components/ui/dialog';
 import { ContactFicha, type FichaContact } from '@/components/contact-ficha';
-import { formatDateTime, formatPhone, respostasDe } from '@/lib/contact-format';
+import { formatDateTime, formatPhone } from '@/lib/contact-format';
+import { baixarCsv } from '@/lib/csv';
+import { csvDaAudiencia } from '@/lib/audiencia-csv';
 
 const PAGE_SIZE = 50;
 const EXPORT_PAGE_SIZE = 200;
@@ -34,37 +36,13 @@ interface ContactsTabProps {
   readOnly?: boolean;
 }
 
-/** CSV com uma coluna por resposta de pergunta (cargo, cidade...), além dos dados fixos do lead. */
+/** CSV organizado (colunas fixas, uma por resposta, histórico) — mesmo arquivo do MCP. */
 function exportToCsv(filename: string, contacts: Contact[], showToast: ContactsTabProps['showToast']) {
   if (contacts.length === 0) {
     showToast('Nada para exportar ainda.', 'error');
     return;
   }
-  const respostas = contacts.map((c) => respostasDe(c.flow_state));
-  const campos = Array.from(new Set(respostas.flatMap((r) => Object.keys(r)))).sort();
-  const rows = contacts.map((c, i) => ({
-    nome: c.name || '',
-    instagram: c.username ? `@${c.username}` : '',
-    email: c.email || '',
-    telefone: c.phone || '',
-    origem: c.origem?.name || '',
-    tags: (c.tags || []).join('; '),
-    ...Object.fromEntries(campos.map((campo) => [campo, respostas[i][campo] || ''])),
-    observacoes: c.notes || '',
-    ultima_interacao: c.last_response_at || '',
-    primeiro_contato: c.first_contact_at || '',
-    instagram_id: c.instagram_id,
-  }));
-  const headers = Object.keys(rows[0]);
-  const escapeCell = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-  const csv = [headers.join(','), ...rows.map((row) => headers.map((h) => escapeCell(row[h as keyof typeof row])).join(','))].join('\n');
-  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
+  baixarCsv(filename, csvDaAudiencia(contacts));
 }
 
 function Vazio() {
