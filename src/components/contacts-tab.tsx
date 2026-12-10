@@ -15,7 +15,7 @@ import { Tip } from '@/components/ui/tooltip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { confirmDialog } from '@/components/ui/dialog';
 import { ContactFicha, type FichaContact } from '@/components/contact-ficha';
-import { formatDateTime, formatPhone, respostasDe } from '@/lib/contact-format';
+import { formatDateTime, formatPhone } from '@/lib/contact-format';
 import { baixarCsv } from '@/lib/csv';
 import { csvDaAudiencia } from '@/lib/audiencia-csv';
 
