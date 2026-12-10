@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase as db } from '@/lib/supabase';
 import { criarStateOnboarding } from '@/lib/onboarding-state';
+import { ESCOPOS_INSTAGRAM_LOGIN } from '@/lib/instagram-oauth';
 
 export async function GET(
   req: Request,
@@ -91,16 +92,7 @@ export async function GET(
 
     const igClientId = process.env.NEXT_PUBLIC_INSTAGRAM_CLIENT_ID;
     const igRedirectUri = `${origin}/api/oauth/callback`;
-    const igScopes = [
-      'instagram_business_basic',
-      'instagram_business_manage_messages',
-      'instagram_business_manage_comments',
-      'instagram_business_manage_insights',
-      'instagram_business_content_publish',
-      'ads_read',
-      'ads_management',
-      'business_management',
-    ].join(',');
+    const igScopes = ESCOPOS_INSTAGRAM_LOGIN.join(',');
 
     const authUrlInstagram = igClientId
       ? `https://www.instagram.com/oauth/authorize?client_id=${igClientId}&redirect_uri=${encodeURIComponent(

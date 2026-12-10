@@ -1,4 +1,17 @@
 /**
+ * Escopos do login do Instagram (instagram.com/oauth/authorize). Só aceita `instagram_business_*`:
+ * pedir `ads_read`, `ads_management` ou `business_management` aqui (permissões do login do Facebook)
+ * faz a Meta recusar o link com "solicitação inválida". Anúncios usam o token da agência (META_ADS_ACCESS_TOKEN).
+ */
+export const ESCOPOS_INSTAGRAM_LOGIN = [
+  'instagram_business_basic',
+  'instagram_business_manage_messages',
+  'instagram_business_manage_comments',
+  'instagram_business_manage_insights',
+  'instagram_business_content_publish',
+] as const;
+
+/**
  * Inicia o fluxo de autorização OAuth do Instagram / Meta para conectar uma nova conta.
  * Pode receber clienteId opcional no state para vincular a conta automaticamente ao cliente após a autorização.
  */
@@ -10,16 +23,7 @@ export function conectarContaInstagram(clienteId?: string | null) {
   }
 
   const redirectUri = `${window.location.origin}/api/oauth/callback`;
-  const scopes = [
-    'instagram_business_basic',
-    'instagram_business_manage_messages',
-    'instagram_business_manage_comments',
-    'instagram_business_manage_insights',
-    'instagram_business_content_publish',
-    'ads_read',
-    'ads_management',
-    'business_management',
-  ].join(',');
+  const scopes = ESCOPOS_INSTAGRAM_LOGIN.join(',');
 
   let stateParam = '';
   if (clienteId) {
